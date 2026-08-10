@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: Build and sharpen a project's domain model. Use when the user wants to pin down domain terminology or a ubiquitous language, asks "what should we call this?", says a term is ambiguous or overloaded, wants to record an architectural decision as an ADR, or when a pipeline stage needs to maintain the domain model.
+description: Use when the user wants to pin down domain terminology or a ubiquitous language, asks "what should we call this?", says a term is ambiguous or overloaded, wants to record an architectural decision as an ADR, or when a pipeline stage needs to maintain the domain model.
 ---
 
 # Domain Modeling

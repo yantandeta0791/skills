@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Turn a confirmed vision into a technical design — boundaries, seams, data model, interfaces, risks. Use after /vision, or when you have clear requirements and need a spec before writing code. Produces .pipeline/BLUEPRINT.md.
+description: Use after /vision, or when requirements are already clear but the technical boundaries, seams, interfaces, data model, or risks need deciding before code is written.
 disable-model-invocation: true
 ---
 
@@ -18,7 +18,7 @@ After `/vision`, or directly when requirements are already unambiguous. If the c
 
 ### 1. Ground in what exists
 
-Read `.pipeline/VISION.md`, `.pipeline/REQUIREMENTS.md`, and `.pipeline/CODEBASE.md` if `/discover` produced one — it already names the modules, conventions and concerns this design must respect. Then survey the codebase for what already solves part of this — existing modules, helpers, patterns, conventions. Dispatch a subagent for the survey if the codebase is large; you want the conclusion, not the file dumps.
+Read `.pipeline/VISION.md`, `.pipeline/REQUIREMENTS.md`, and `.pipeline/CODEBASE.md` when they exist. If `/vision` was skipped, identify the confirmed source of requirements — the user request, an issue, or an existing spec — and state it. Create `.pipeline/REQUIREMENTS.md` if absent and record only decisions and open questions established by that source; do not invent a retrospective vision document. Then survey the codebase for what already solves part of this — existing modules, helpers, patterns, conventions. Dispatch a subagent for the survey if the codebase is large; you want the conclusion, not the file dumps.
 
 Design that ignores existing code produces a second way to do everything. State explicitly what you are reusing.
 
@@ -71,6 +71,7 @@ Write `.pipeline/BLUEPRINT.md`:
 
 ## Risks
 | Risk | Likelihood | Mitigation |
+|---|---|---|
 
 ## Rejected alternatives
 <what and why>
@@ -80,7 +81,7 @@ Significant architectural choices become ADRs in `.pipeline/adr/NNNN-<slug>.md`.
 
 ## Exit criteria
 
-- [ ] Every outcome and constraint in `VISION.md` is addressed or explicitly deferred
+- [ ] Every outcome and constraint in the confirmed requirements source is addressed or explicitly deferred
 - [ ] Test seams are named — `/implement` knows where TDD attaches
 - [ ] At least one rejected alternative is recorded
 - [ ] Reuse of existing code is stated, not implied

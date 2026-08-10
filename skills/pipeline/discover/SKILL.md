@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Survey an existing codebase before any planning — build its knowledge graph with the understand skill and distill what matters into a codebase map. Use when starting work on a codebase nobody has surveyed, when onboarding to unfamiliar code, or when the pipeline is about to plan against code it has not read. Produces .pipeline/CODEBASE.md.
+description: Use when starting work on a codebase nobody has surveyed, when onboarding to unfamiliar code, or when the pipeline is about to plan against code it has not read.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 The prelude to the pipeline, and **optional** — greenfield work has nothing to discover. It exists because every planning stage downstream assumes knowledge of what already exists, and planning blind to the existing code asks questions the code has already answered, redesigns things that already work, and misses the conventions the new work must match.
 
-Discovery runs once per codebase, then stays current incrementally. It is not analysis for its own sake: the output is the smallest map that lets `/wayfinder`, `/vision` and `/blueprint` make grounded decisions.
+Discovery runs once per codebase, then stays current incrementally. It is not analysis for its own sake: the output is the smallest map that lets `/pathfinder`, `/vision` and `/blueprint` make grounded decisions.
 
 ## When to skip
 
@@ -18,7 +18,7 @@ Skip on greenfield projects — there is no territory to map. Skip when `.pipeli
 
 ### 1. Confirm there is something to discover
 
-If the working directory has no meaningful code — empty repo, scaffold only — say so and route to `/wayfinder` or `/vision`. Do not produce an empty map for the sake of ceremony.
+If the working directory has no meaningful code — empty repo, scaffold only — say so and route to `/pathfinder` or `/vision`. Do not produce an empty map for the sake of ceremony.
 
 ### 2. Build the knowledge graph
 
@@ -58,7 +58,7 @@ Distill means choose: the map holds what a planner needs, not everything the gra
 - Point the user at the dashboard if they want to explore the graph interactively.
 - Note anything discovered that contradicts assumptions already recorded in `.pipeline/REQUIREMENTS.md` — surface it, do not silently overwrite.
 
-Downstream: `/wayfinder` consults the map so codebase-answerable questions never become decision tickets; `/blueprint` grounds its reuse survey in it; `/refine` mines it for prior art.
+Downstream: `/pathfinder` consults the map so codebase-answerable questions never become decision tickets; `/blueprint` grounds its reuse survey in it; `/refine` mines it for prior art.
 
 ## Exit criteria
 
@@ -69,7 +69,7 @@ Downstream: `/wayfinder` consults the map so codebase-answerable questions never
 
 ## Next
 
-`/wayfinder` if the way is fogged; `/vision` if intent needs the interview; `/blueprint` when the work is already well-defined.
+`/pathfinder` if the way is fogged; `/vision` if intent needs the interview; `/blueprint` when the work is already well-defined.
 
 ---
 *Codebase graphing by [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything), MIT — an external plugin dependency, not bundled here.*

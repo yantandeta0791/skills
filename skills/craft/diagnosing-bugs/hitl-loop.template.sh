@@ -9,8 +9,11 @@
 # Two helpers:
 #   step "<instruction>"          → show instruction, wait for Enter
 #   capture VAR "<question>"      → show question, read response into VAR
+#                                  Never use for passwords, tokens, cookies, or keys:
+#                                  captured values are printed back to the terminal.
 #
 # At the end, captured values are printed as KEY=VALUE for the agent to parse.
+# Redact sensitive values before sharing the output.
 
 set -euo pipefail
 

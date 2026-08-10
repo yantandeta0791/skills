@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Shared vocabulary and principles for designing deep modules. Use when the user wants to design or improve a module's interface, asks where a seam or boundary should go, says code feels shallow or hard to test, wants to find deepening opportunities, or when a pipeline stage needs the deep-module vocabulary.
+description: Use when the user wants to design or improve a module's interface, asks where a seam or boundary should go, says code feels shallow or hard to test, wants code to be easier for agents to navigate, or when a pipeline stage needs deep-module vocabulary.
 ---
 
 # Codebase Design

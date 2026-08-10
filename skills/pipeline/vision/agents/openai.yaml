@@ -1,0 +1,5 @@
+interface:
+  display_name: "Vision"
+  short_description: "Clarify intent and success criteria"
+policy:
+  allow_implicit_invocation: false

@@ -13,15 +13,17 @@ The hard part is not writing the body. It is making the skill *fire at the right
 
 Every skill in this repo follows these. New skills that break them get rejected.
 
-**Layout.** One folder per skill, containing `SKILL.md`. Supporting files live beside it in the same folder.
+**Layout.** One folder per skill, containing `SKILL.md` and Codex metadata at `agents/openai.yaml`. Supporting files live beside them in the same folder.
 
 ```
 skills/
-  pipeline/<name>/SKILL.md    # the staged workflow: /discover, /wayfinder, /vision,
+  pipeline/<name>/SKILL.md    # the staged workflow: /discover, /pathfinder, /vision,
                               # /blueprint, /roadmap, /refine, /implement, /verify
   craft/<name>/SKILL.md       # techniques applied inside any stage
   meta/<name>/SKILL.md        # skills about the skills
 ```
+
+Every `agents/openai.yaml` provides `interface.display_name` and `interface.short_description`. User-invoked skills also set `policy.allow_implicit_invocation: false`; this is the Codex equivalent of the frontmatter flag below.
 
 **Frontmatter.** YAML with exactly two required fields:
 
@@ -91,7 +93,7 @@ description: Use when a git merge or rebase has stopped with conflicts. Triggers
 
 Decide this before writing, because it changes the body.
 
-**User-invoked** — the person types the name (`/blueprint`). The pipeline skills are all user-invoked, and are marked so in frontmatter with `disable-model-invocation: true`. The body can assume the user has just asked for exactly this and is present to answer questions. It should say what the stage produces and where it writes.
+**User-invoked** — the person types the name (`/blueprint`). The pipeline skills are all user-invoked, and are marked with both `disable-model-invocation: true` in frontmatter and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. The body can assume the user has just asked for exactly this and is present to answer questions. It should say what the stage produces and where it writes.
 
 **Model-invoked** — the model notices the situation and reaches for the skill unprompted. Most `craft/` skills are this. The body must be self-contained, because the model arrives mid-task with its own context, and the description must carry heavy trigger detail, because nothing else will surface it.
 

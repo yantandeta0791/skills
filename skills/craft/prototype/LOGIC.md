@@ -1,13 +1,15 @@
 # Logic Prototype
 
-A tiny interactive terminal app that lets the user drive a state model by hand. Use this when the question is about **business logic, state transitions, or data shape** — the kind of thing that looks reasonable on paper but only feels wrong once you push it through real cases.
+A single, self-contained HTML file — a **shareable demo** — that lets anyone drive a state model by clicking buttons. Use this when the question is about **business logic, state transitions, or data shape** — the kind of thing that looks reasonable on paper but only feels wrong once you push it through real cases.
+
+Because it is one file with nothing to install, a designer, PM, or domain expert can open it and feel the model directly. The demo speaks their domain language, not the code's.
 
 ## When this is the right shape
 
 - "I'm not sure if this state machine handles the edge case where X then Y."
 - "Does this data model actually let me represent the case where..."
 - "I want to feel out what the API should look like before writing it."
-- Anything where the user wants to **press buttons and watch state change**.
+- Anything where someone wants to **press buttons and watch state change**.
 
 If the question is "what should this look like" — wrong branch. Use [UI.md](UI.md).
 
@@ -15,65 +17,47 @@ If the question is "what should this look like" — wrong branch. Use [UI.md](UI
 
 ### 1. State the question
 
-Before writing code, write down what state model and what question you're prototyping. One paragraph, in the prototype's README or a comment at the top of the file. A logic prototype that answers the wrong question is pure waste — make the question explicit so it can be checked later, whether the user is watching now or returning to it later.
+Before writing code, state which model and question the prototype is testing. Put it visibly at the top of the demo, not only in a comment. A logic prototype that answers the wrong question is waste; make the target checkable whether the user watches now or returns later.
 
-### 2. Pick the language
+### 2. Isolate portable logic
 
-Use whatever the host project uses. If the project has no obvious runtime (e.g. a docs repo), ask.
+Put the logic that answers the question in a single `<script>` block as a small, pure module. The page and its code are throwaway, but the interface and state model it reveals can guide the production implementation.
 
-Match the project's existing conventions for tooling — don't add a new package manager or runtime just for the prototype.
+Choose the shape that fits the question:
 
-### 3. Isolate the logic in a portable module
+- **A pure reducer** — `(state, action) => state`, when actions are discrete events and state is one value.
+- **A state machine** — explicit states and transitions, when legal actions depend on the current state.
+- **A small set of pure functions** over plain data, when there is no implicit current state.
+- **A class or module with a small method surface**, when the logic genuinely owns ongoing internal state.
 
-Put the actual logic — the bit that's answering the question — behind a small, pure interface that could be lifted out and dropped into the real codebase later. The interactive shell around it is throwaway; the logic module shouldn't be.
+Keep it pure: no DOM, `document`, or button handlers inside the logic. The page calls it; nothing flows the other way. Pick the shape that fits the question, not the one easiest to wire to a page.
 
-The right shape depends on the question:
+### 3. Build the shareable HTML file
 
-- **A pure reducer** — `(state, action) => state`. Good when actions are discrete events and state is a single value.
-- **A state machine** — explicit states and transitions. Good when "which actions are even legal right now" is part of the question.
-- **A small set of pure functions** over a plain data type. Good when there's no implicit current state — just transformations.
-- **A class or module with a clear method surface** when the logic genuinely owns ongoing internal state.
+Use one file with inline HTML, CSS, and JavaScript — no framework, bundler, server, external assets, or network dependency. It must open by double-click and survive being sent to someone else.
 
-Pick whichever shape best fits the question being asked, *not* whichever is easiest to wire to a terminal UI. Keep it pure: no I/O, no terminal code, no logging for control flow. The shell imports it and calls into it; nothing flows the other direction.
+Write it for a non-developer. Use domain language for every label and explain in plain words what is happening. Lay it out in this order:
 
-This is what makes the prototype useful past its own lifetime: when the question's been answered, the validated reducer / machine / function set can be lifted into the real module on its own.
+1. **Title and one-line explanation** of the question the demo explores.
+2. **Current state**, rendered as labelled fields rather than raw JSON and refreshed after every action. Call out what changed when that helps.
+3. **Free-play buttons**, one per action and always available.
+4. **Guided walkthroughs**, one scenario per tab. Each tab describes the situation and supplies the ordered buttons to press. Starting a walkthrough resets to a known state, and each step performs a real action.
 
-### 4. Build the smallest terminal UI that exposes the state
+Choose walkthroughs that reveal the model: the happy path, a tricky edge case, and an illegal attempt. Keep the presentation restrained so the state and actions remain the focus.
 
-Build it as a **lightweight full-frame renderer** — on every tick, clear the screen and re-render the whole frame. The user should always see one stable view, not an ever-growing scrollback.
+### 4. Hand it over
 
-Each frame has two parts, in this order:
+Send the file or open it for the user. Let them drive both the walkthroughs and free play. Reactions such as "that should not be possible" expose bugs in the idea — the point of the prototype. Add actions or scenarios when they uncover a new case.
 
-1. **Current state**, pretty-printed and diff-friendly (one field per line, or formatted JSON). Use **bold** for field names or section headers and **dim** for less important context (timestamps, IDs, derived values). Native ANSI escape codes are fine — `\x1b[1m` bold, `\x1b[2m` dim, `\x1b[0m` reset. No need to pull in a styling library unless one is already in the project.
-2. **Keyboard shortcuts**, listed at the bottom: `[a] add user  [d] delete user  [t] tick clock  [q] quit`. Bold the key, dim the description, or vice-versa — whatever reads cleanly.
+### 5. Capture the answer and prototype
 
-Behaviour:
-
-1. **Initialise state** — a single in-memory object/struct. Render the first frame on start.
-2. **Read one keystroke (or one line)** at a time, dispatch to a handler that applies it to state.
-3. **Re-render** the full frame after every action — don't append, replace.
-4. **Loop until quit.**
-
-The whole frame should fit on one screen.
-
-### 5. Make it runnable in one command
-
-Add an entry to the project's existing task runner (`package.json` scripts, `Makefile`, `justfile`, `pyproject.toml`, or equivalent). The user should run one named command — never need to remember a path.
-
-If the host project has no task runner, just put the command at the top of the prototype's README.
-
-### 6. Hand it over
-
-Give the user the run command. They'll drive it themselves; the interesting moments are when they say "wait, that shouldn't be possible" or "huh, I assumed X would be different" — those are the bugs in the *idea*, which is the whole point. If they want new actions added, add them. Prototypes evolve.
-
-### 7. Capture the answer and the prototype
-
-Once the prototype has answered its question, capture the answer, then capture the prototype the way [SKILL.md](SKILL.md) describes. The logic-specific mapping: the validated reducer / machine / function set lifts into the real module (the decision, absorbed); the terminal shell rides along to the throwaway branch that keeps the prototype as a primary source.
+Once the prototype answers its question, capture the answer and preserve the prototype as [SKILL.md](SKILL.md) describes. Carry the learned interface and state model into production code written and tested through the normal workflow; do not copy untested prototype code wholesale. Keep the HTML file on the throwaway branch as a trivially rerunnable primary source. If the pipeline invoked the prototype, record the settled decision and rationale in `.pipeline/REQUIREMENTS.md`.
 
 ## Anti-patterns
 
-- **Don't add tests.** A prototype that needs tests is no longer a prototype.
-- **Don't wire it to the real database.** Use an in-memory store unless the question is specifically about persistence.
-- **Don't generalise.** No "what if we wanted to support X later." The prototype answers one question.
-- **Don't blur the logic and the shell together.** If the reducer or state machine references prompts, logging, or terminal escape codes, it's no longer portable. Keep the shell thin over a pure module.
-- **Don't ship the shell into production.** It's optimised for being driven by hand from a terminal. The logic module behind it is the bit worth keeping.
+- **Do not add tests.** A prototype that needs tests is no longer a prototype.
+- **Do not wire it to the real database.** Use in-memory state unless persistence is the question.
+- **Do not generalise.** The prototype answers one question.
+- **Do not blur the logic and page.** DOM references inside the pure module make it non-portable.
+- **Do not add a framework, bundler, or server.** Those defeat shareability.
+- **Do not ship prototype code.** Preserve the learned design, then implement it under production standards and tests.

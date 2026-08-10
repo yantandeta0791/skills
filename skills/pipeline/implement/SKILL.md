@@ -1,14 +1,14 @@
 ---
 name: implement
-description: Build the refined work items — each in a fresh-context subagent, test-first at the agreed seams, committed atomically. Use when work items exist and are ready to build, or when the user says "build it" / "implement this". Updates .pipeline/work/ and .pipeline/REQUIREMENTS.md.
+description: Use when refined work items are ready to build, when the user says "build it" or "implement this", or when a small direct change intentionally skipped the planning stages.
 disable-model-invocation: true
 ---
 
 # Implement
 
-Stage 5 of 6. Work items in, merged code out.
+Stage 5 of 6. A refined item or direct work request goes in; working code comes out.
 
-Two disciplines make this stage work, and both are non-negotiable:
+Two practices make this stage work:
 
 **Fresh context per item.** Each work item is built by a subagent that starts clean, holding only that item, the blueprint extract it needs, and the relevant code. Long-running sessions degrade — context fills with dead ends, abandoned attempts and stale file contents, and quality quietly drops. Keep this session as the coordinator: it holds the plan, not the work.
 
@@ -18,17 +18,19 @@ Two disciplines make this stage work, and both are non-negotiable:
 
 ### 1. Pick the buildable set
 
-Read `.pipeline/work/`. Select items whose blocking edges are all satisfied. These can build concurrently.
+Read `.pipeline/work/` when it exists. Select items whose blocking edges are all satisfied. These can build concurrently.
+
+For a small direct request that intentionally skipped `/refine`, treat the user request as one inline work item: state the observable outcome, acceptance criteria, and test seam before editing. Do not create pipeline artifacts solely to make a one-file fix fit the staged workflow. In the remaining steps, the request is the work item and its confirmed constraints replace missing blueprint or requirements extracts.
 
 Confirm the set with the user before dispatching if more than two items will run at once — concurrent builds touching the same files need worktree isolation, and that is a decision worth stating out loud.
 
 ### 2. Dispatch one subagent per item
 
-Mark each item `building` in its file as you dispatch it, and if the epic's row in `.pipeline/ROADMAP.md` still reads `todo`, set it `building` too. Then give each subagent everything it needs and nothing more:
+For persisted work items, mark each one `building` as you dispatch it, and if the epic's row in `.pipeline/ROADMAP.md` still reads `todo`, set it `building` too. Then give each subagent everything it needs and nothing more:
 
 - the work item file, verbatim
-- the relevant extract of `.pipeline/BLUEPRINT.md` — interfaces, data model, its test seam
-- the Domain Vocabulary and Decisions it must respect from `.pipeline/REQUIREMENTS.md`
+- the relevant extract of `.pipeline/BLUEPRINT.md` when present — interfaces, data model, its test seam
+- the Domain Vocabulary and Decisions from `.pipeline/REQUIREMENTS.md` when present
 - the repo's coding standards, and the instruction to match surrounding code
 - the explicit instruction: **write the failing test first at the named seam, then make it pass**
 - the instruction to report back deviations, not to silently absorb them
@@ -41,7 +43,7 @@ A subagent will hit things the blueprint got wrong. That is normal and it is inf
 
 When a deviation is small and local, let it proceed and record it. When it invalidates a design decision, stop the build and take it back to `/blueprint` — do not let a subagent quietly redesign the system from inside a work item.
 
-Every deviation lands in the Decisions table of `.pipeline/REQUIREMENTS.md` with the reason. This table is what makes the next session cheap.
+When pipeline state exists, every deviation lands in the Decisions table of `.pipeline/REQUIREMENTS.md` with the reason. For a direct request, report the deviation and its reason to the user instead of creating state solely for it.
 
 ### 4. Commit atomically
 
@@ -51,7 +53,7 @@ Do not commit until the item's own tests pass. Do not push or open a pull reques
 
 ### 5. Close each item out
 
-Mark the item `review` in its file — `/verify` moves it to `done`, and the epic with it. Report to the user what was built, what deviated, and what remains.
+Mark the item `review` in its file when one exists — `/verify` moves it to `done`, and the epic with it. Report to the user what was built, what deviated, and what remains.
 
 ## The failure mode to avoid
 
@@ -60,8 +62,8 @@ The characteristic failure of this stage is a subagent that reports success with
 ## Exit criteria
 
 - [ ] Every dispatched item has passing tests at its named seam
-- [ ] Every deviation is recorded in `REQUIREMENTS.md` with its reason
-- [ ] Commits are atomic and reference their work item
+- [ ] Every deviation is recorded in `REQUIREMENTS.md` with its reason when pipeline state exists
+- [ ] Any commits are atomic and reference their work item or direct request
 - [ ] No item was silently redesigned inside a build
 
 ## Next

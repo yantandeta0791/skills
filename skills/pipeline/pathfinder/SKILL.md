@@ -1,20 +1,20 @@
 ---
-name: wayfinder
-description: Find the way through work too big and too foggy for one session — a shared map of decision tickets, resolved one at a time until the route is clear. Use when the destination itself is uncertain, when planning would be guessing, or to resume working through an existing map. Produces .pipeline/MAP.md and .pipeline/map/ tickets.
+name: pathfinder
+description: Use when the destination itself is uncertain, when a large effort is too foggy for one session and planning would be guessing, or when resuming work through an existing decision map.
 disable-model-invocation: true
 ---
 
-# Wayfinder
+# Pathfinder
 
 Stage 0 of the pipeline, and **optional**. It exists for exactly one situation: a loose idea has arrived that is too big for one session and wrapped in fog — the way from here to the destination is not visible yet.
 
-Every other stage assumes you know what you are building. `/vision` interviews toward a known kind of outcome; `/roadmap` orders epics you can already name. When you cannot yet name them — when the open questions outnumber the answers — wayfinding comes first. Its tickets are **decision tickets**: questions whose resolution is a decision, not slices of a build to execute.
+Every other stage assumes you know what you are building. `/vision` interviews toward a known kind of outcome; `/roadmap` orders epics you can already name. When you cannot yet name them — when the open questions outnumber the answers — pathfinding comes first. Its tickets are **decision tickets**: questions whose resolution is a decision, not slices of a build to execute.
 
 **Plan, don't do.** The map is done when nothing is left to decide before someone goes and builds the thing. The pull to just start building is usually the signal that the fog has cleared and it is time to leave this stage — not a reason to smuggle execution into it.
 
 ## When to skip
 
-Skip if you can already state what done looks like and roughly how to get there — go to `/vision` or `/blueprint`. Most work never needs wayfinding. Run it when naming the epics would be guessing, when the destination itself is contested, or when the decisions span more sessions than one person can hold in their head.
+Skip if you can already state what done looks like and roughly how to get there — go to `/vision` or `/blueprint`. Most work never needs pathfinding. Run it when naming the epics would be guessing, when the destination itself is contested, or when the decisions span more sessions than one person can hold in their head.
 
 If the work sits on an existing codebase that nobody has surveyed, run `/discover` first — decision tickets written blind to what already exists ask questions the code has already answered.
 
@@ -42,7 +42,7 @@ is finding its way to. One or two lines; every session orients to it first.>
 - <gist> — <why it is beyond the destination> ([ticket](map/<nn>-<slug>.md) if one existed)
 ```
 
-If the project uses a real issue tracker, the map is an issue labelled for wayfinding and the tickets are child issues with native blocking links — same structure, tracker-shaped. The file form here is the fallback that always works.
+If the project uses a real issue tracker, the map is an issue labelled for pathfinding and the tickets are child issues with native blocking links — same structure, tracker-shaped. The file form here is the fallback that always works.
 
 ## Tickets
 
@@ -70,7 +70,7 @@ Every ticket is **HITL** — human in the loop, worked *with* the user — or **
 
 | Type | Mode | Resolves by | Use when |
 |---|---|---|---|
-| `grilling` | HITL | The `grilling` craft skill, one question at a time | The default — the answer exists only in the user's head |
+| `grilling` | HITL | The `grilling` craft skill, one frontier round at a time | The default — the answer exists only in the user's head |
 | `research` | AFK | A `research` subagent against primary sources | A fact outside the repo gates the decision |
 | `prototype` | HITL | The `prototype` craft skill — a cheap artifact to react to | "How should it look/behave" is the real question |
 | `task` | either | Doing the work, then recording resulting facts | Manual work gates a decision — provisioning access, moving data so its shape can be seen |

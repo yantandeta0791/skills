@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: Break work too large for one session into ordered epics with explicit dependency edges. Use when a blueprint spans weeks, multiple subsystems, or more than one person. Skip entirely for single-epic work. Produces .pipeline/ROADMAP.md.
+description: Use when a blueprint spans weeks, multiple subsystems, more than one person, or several epics whose dependency order matters. Skip for single-epic work.
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ Skip if the work is one epic — a single coherent capability that one person ca
 
 Run it when: multiple subsystems change, the work spans more than roughly a week, several people work in parallel, or the ordering is genuinely unobvious and getting it wrong is expensive.
 
-One more boundary: this stage orders epics you can already name. If naming them would be guessing — the open decisions outnumber the answers — the problem is fog, not sequencing. Run `/wayfinder` first.
+One more boundary: this stage orders epics you can already name. If naming them would be guessing — the open decisions outnumber the answers — the problem is fog, not sequencing. Run `/pathfinder` first.
 
 ## Process
 

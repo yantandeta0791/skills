@@ -1,16 +1,16 @@
 ---
 name: diagnosing-bugs
-description: Systematic diagnosis loop for bugs, test failures, and performance regressions — reproduce, minimise, hypothesise, instrument, fix, regression-test. Use when the user says "debug this" or "diagnose", reports something broken, throwing, failing, flaky, or slow, or when a fix has already been attempted and did not hold.
+description: Use when the user says "debug this" or "diagnose", when the root cause of broken, throwing, failing, flaky, or slow behavior is unknown, or when an attempted fix did not hold.
 ---
 
 # Diagnosing Bugs
 
 A discipline for hard bugs. Skip a phase only when you can say out loud why it does not apply.
 
-## The Iron Law
+## Core gate
 
 ```
-NO FIX WITHOUT A REPRODUCTION AND A ROOT CAUSE
+REPRODUCE THE SYMPTOM AND ESTABLISH THE ROOT CAUSE BEFORE FIXING
 ```
 
 A fix applied before the cause is understood is a guess. Guesses that happen to make
@@ -28,6 +28,12 @@ behavior, performance problems, build failures, integration breakage.
 - You have already tried a fix and it did not work.
 - You do not fully understand the system involved.
 
+## Redact before sharing evidence
+
+This skill displays commands, outputs, traces, and captured artifacts. Remove secrets before any of them are shown or saved: replace values with `<REDACTED>`, keep credentials in environment variables, and quote only the lines that carry the diagnostic signal. Network captures may contain authorization headers and cookies even when the visible request does not.
+
+If redaction removes information required to diagnose the issue, say exactly what is missing and ask the user for a safe substitute. Never trade a credential for a better reproduction.
+
 ## Start here — free evidence
 
 Before building anything, spend two minutes on the evidence you already have:
@@ -38,6 +44,8 @@ Before building anything, spend two minutes on the evidence you already have:
   later, and "a nearby failure" is a different bug.
 - **Check what changed.** Recent commits, dependency bumps, config edits, environment
   differences. A bug that appeared between two known-good states is half solved.
+- **Load local context.** Read `.pipeline/REQUIREMENTS.md` and relevant ADRs when they
+  exist, so the diagnosis uses the project's vocabulary and respects prior decisions.
 
 ## Phase 1 — Build a feedback loop
 
@@ -46,7 +54,7 @@ signal for the bug — one that goes red on _this_ bug — you will find the cau
 bisection, hypothesis-testing, and instrumentation all just consume it. If you don't
 have one, no amount of staring at code will save you.
 
-Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give up.**
+Spend disproportionate effort here. Try several loop shapes before concluding that the environment or access is the blocker.
 
 ### Ways to construct one — try them in roughly this order
 
@@ -98,7 +106,7 @@ Fixed sleeps are both slower and less reliable, and they hide the real race.
 ### When you genuinely cannot build a loop
 
 Stop and say so explicitly. List what you tried. Ask the user for: (a) access to
-whatever environment reproduces it, (b) a captured artifact (network capture, log dump,
+whatever environment reproduces it, (b) a redacted captured artifact (network capture, log dump,
 core dump, screen recording with timestamps), or (c) permission to add temporary
 production instrumentation. Do **not** proceed to hypothesise without a loop.
 
@@ -106,7 +114,7 @@ production instrumentation. Do **not** proceed to hypothesise without a loop.
 
 Phase 1 is done when the loop is **tight** and **red-capable**: you can name **one
 command** — a script path, a test invocation, a request — that you have **already run at
-least once** (paste the invocation and its output), and that is:
+least once** (show the invocation and its redacted output), and that is:
 
 - [ ] **Red-capable** — it drives the actual bug code path and asserts the **user's
       exact symptom**, so it can go red on this bug and green once fixed. Not "runs
@@ -117,9 +125,7 @@ least once** (paste the invocation and its output), and that is:
 - [ ] **Runnable unattended** — no human in the loop except through a structured
       human-in-the-loop script.
 
-If you catch yourself reading code to build a theory before this command exists,
-**stop — jumping straight to a hypothesis is the exact failure this skill prevents.**
-No red-capable command, no Phase 2.
+If you catch yourself reading code to build a theory before this command exists, return to the feedback loop. Without a red-capable command, remain in Phase 1 or report why the loop cannot be built safely.
 
 ## Phase 2 — Reproduce + minimise
 
@@ -146,7 +152,7 @@ left to suspect) and becomes the clean regression test in Phase 5.
 Done when **every remaining element is load-bearing** — removing any one of them makes
 the loop go green.
 
-Do not proceed until you have reproduced **and** minimised.
+Phase 2 is complete once the issue is reproduced and minimised. If minimisation is unsafe or impossible, state the constraint and the evidence available before choosing the next step with the user.
 
 ## Phase 3 — Hypothesise
 
@@ -188,7 +194,7 @@ Tool preference:
 1. **Debugger or interactive inspection** if the environment supports it. One
    breakpoint beats ten logs.
 2. **Targeted logs** at the boundaries that distinguish hypotheses.
-3. Never "log everything and grep".
+3. Avoid broad "log everything and grep" instrumentation.
 
 **Tag every debug log** with a unique prefix, e.g. `[DEBUG-a4f2]`. Cleanup at the end
 becomes a single search. Untagged logs survive; tagged logs die.
@@ -251,11 +257,11 @@ structurally impossible. Do this after the root-cause fix, not instead of it.
 
 ### If the fix doesn't work
 
-STOP. Count how many fixes you have attempted.
+After an unsuccessful fix, count how many fixes have been attempted.
 
 - **Fewer than 3:** return to Phase 3 with the new information. Do not stack another fix
   on top of the last one.
-- **3 or more:** stop fixing and **question the architecture**. The pattern — each fix
+- **3 or more:** pause and **question the architecture**. The pattern — each fix
   reveals new coupling somewhere else, each fix needs "a massive refactor", each fix
   creates a new symptom — is not a failed hypothesis. It is a wrong design. Raise it
   with the user before attempting fix #4.
@@ -286,7 +292,7 @@ evidence.
 
 But be honest — most "no root cause" verdicts are incomplete investigations.
 
-## Red flags — stop and restart the loop
+## Signals that the loop was lost
 
 If you catch yourself thinking any of these, return to Phase 1:
 
@@ -305,7 +311,7 @@ The user saying "stop guessing", "is that actually happening?", "will that show 
 anything?", or "we're stuck?" means the same thing: you left the loop. Go back to
 Phase 1.
 
-## Common rationalizations
+## Common failure patterns
 
 | Excuse | Reality |
 |--------|---------|
@@ -315,7 +321,7 @@ Phase 1.
 | "I'll write the regression test after confirming the fix" | Untested fixes don't stick, and a test written after never proved it can fail. |
 | "Multiple changes at once saves time" | Then you can't tell which one worked, and you've added new bugs. |
 | "I can see the problem" | Seeing the symptom is not understanding the cause. |
-| "One more fix attempt" (after 2+) | Three failures means the architecture is wrong, not the hypothesis. |
+| "One more fix attempt" (after 2+) | Repeated failed fixes are evidence to pause and question the architecture, not stack another guess. |
 
 ---
 *Adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [obra/superpowers](https://github.com/obra/superpowers), MIT.*

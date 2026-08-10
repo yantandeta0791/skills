@@ -1,6 +1,6 @@
 ---
 name: vision
-description: Interrogate an idea until intent, constraints and success criteria are unambiguous. Use at the very start of any piece of work, when the user says "I want to build X", or when a request is too vague to spec. Produces .pipeline/VISION.md and seeds .pipeline/REQUIREMENTS.md.
+description: Use at the start of non-trivial work when the user says "I want to build X", when intent, constraints, non-goals, or success criteria are unclear, or when a request is too vague to design safely.
 disable-model-invocation: true
 ---
 
@@ -12,9 +12,9 @@ Most bad software is built correctly from a misunderstood premise. This stage ex
 
 ## When to run
 
-At the start of any non-trivial work. If you can already write the spec without guessing at anything, skip straight to `/blueprint`. If the opposite is true — the destination itself is fogged, and the open decisions are too many for one conversation — run `/wayfinder` first and come back here once the way is clear. On an unsurveyed existing codebase, `/discover` comes before either.
+At the start of any non-trivial work. If you can already write the spec without guessing at anything, skip straight to `/blueprint`. If the opposite is true — the destination itself is fogged, and the open decisions are too many for one conversation — run `/pathfinder` first and come back here once the way is clear. On an unsurveyed existing codebase, `/discover` comes before either.
 
-The interview below is the `grilling` craft skill applied to a whole piece of work; its rules — one question at a time, recommend an answer, look up facts but ask for decisions — apply throughout.
+The interview below is the `grilling` craft skill applied to a whole piece of work; its rules — dependency-ordered rounds, a recommendation for every question, and facts looked up rather than asked — apply throughout.
 
 ## Process
 
@@ -22,9 +22,9 @@ The interview below is the `grilling` craft skill applied to a whole piece of wo
 
 Before asking anything, read `.pipeline/REQUIREMENTS.md` if it exists, plus any README or architecture docs. Never ask the user something the repo already answers — it destroys trust in the interview.
 
-### 2. Interrogate, one question at a time
+### 2. Interrogate in dependency-ordered rounds
 
-Ask a single question, wait for the answer, let the answer determine the next question. Batched questionnaires get shallow answers.
+Ask the whole currently unblocked frontier as a numbered round, then wait for every answer before recomputing the next frontier. Keep dependent questions in later rounds; this is not a flat questionnaire.
 
 Walk these branches. Not all apply to every piece of work; follow the ones that do:
 
@@ -78,19 +78,21 @@ Write `.pipeline/VISION.md`:
 <what remains unresolved, and who can resolve it>
 ```
 
-Then create `.pipeline/REQUIREMENTS.md` — the continuous state file every later stage reads and writes — if it does not already exist; a `/wayfinder` run may have created it first. Append to an existing file, never overwrite it:
+Then create `.pipeline/REQUIREMENTS.md` — the continuous state file every later stage reads and writes — if it does not already exist; a `/pathfinder` run may have created it first. Append to an existing file, never overwrite it:
 
 ```markdown
 # Requirements
 
 ## Decisions
 | # | Decision | Rationale | Stage | Date |
+|---|---|---|---|---|
 
 ## Domain Vocabulary
 <one entry per agreed term — format owned by the domain-modeling skill>
 
 ## Open questions
 | # | Question | Blocks | Owner |
+|---|---|---|---|
 ```
 
 Record every decision made during the interview in the Decisions table with its rationale. Rationale is the part that survives; the decision alone is useless in three months. Dates are ISO format (`2026-08-01`).

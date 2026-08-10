@@ -9,11 +9,11 @@ Runtime-neutral: no skill here names a specific tool. Works with Claude Code, Co
 ## The pipeline
 
 ```
-(/discover) → (/wayfinder) → /vision → /blueprint → /roadmap → /refine → /implement → /verify
+(/discover) → (/pathfinder) → /vision → /blueprint → /roadmap → /refine → /implement → /verify
 ```
 
 - **`/discover`** — *optional prelude.* Survey an existing codebase: build its interactive knowledge graph with the [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) plugin's `understand` skill (installed separately), distill the result into a codebase map the rest of the pipeline plans against.
-- **`/wayfinder`** — *optional stage 0.* When the destination itself is fogged, map the work as decision tickets — grilling, research, prototype, task — and resolve them one per session until the way is clear.
+- **`/pathfinder`** — *optional stage 0.* When the destination itself is fogged, map the work as decision tickets — grilling, research, prototype, task — and resolve them one per session until the way is clear.
 - **`/vision`** — interrogate the idea until intent, constraints and non-goals are explicit. Nothing gets designed here.
 - **`/blueprint`** — turn intent into a technical design: boundaries, seams, data model, risks, one rejected alternative.
 - **`/roadmap`** — *optional.* Order epics by risk with real dependency edges. Skip for single-epic work.
@@ -62,9 +62,18 @@ node install.mjs --target claude     # just one
 node install.mjs --dir ~/some/path   # anywhere
 node install.mjs --copy              # copy instead of symlink
 node install.mjs --dry-run           # show what would happen
+node install.mjs --force             # explicitly replace an unrelated name collision
 ```
 
 Runtime skill directories move as tools evolve — the `TARGETS` map at the top of `install.mjs` is meant to be edited.
+
+The installer validates skill names before changing anything and refuses to overwrite an unmanaged same-named skill unless `--force` is explicit. Copy installs carry an ownership marker so later updates and renames remain safe. A copy made by an older installer may need one `--force` update; because old copies have no ownership marker, remove any obsolete renamed folder such as `wayfinder` manually after checking it.
+
+Validate the repository after editing a skill:
+
+```bash
+node scripts/validate-skills.mjs
+```
 
 For agents that read a repo-level instructions file instead of skill folders, point them at [AGENTS.md](./AGENTS.md).
 

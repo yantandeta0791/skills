@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify"
+  short_description: "Review and prove completed work"
+policy:
+  allow_implicit_invocation: false

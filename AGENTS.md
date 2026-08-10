@@ -1,17 +1,17 @@
 # Agent skills
 
-A curated set of skills for AI coding agents: a staged delivery pipeline — six core stages plus two optional preludes, codebase discovery and fog-clearing wayfinding — and the craft skills that support it. Runtime-neutral — Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode and anything else that reads `SKILL.md` folders or this file.
+A curated set of skills for AI coding agents: a staged delivery pipeline — six core stages plus two optional preludes, codebase discovery and fog-clearing pathfinding — and the craft skills that support it. Runtime-neutral — Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode and anything else that reads `SKILL.md` folders or this file.
 
 ## The pipeline
 
 ```
-(/discover) → (/wayfinder) → /vision → /blueprint → /roadmap → /refine → /implement → /verify
+(/discover) → (/pathfinder) → /vision → /blueprint → /roadmap → /refine → /implement → /verify
 ```
 
 | Stage | Does | Produces |
 |---|---|---|
 | **`/discover`** | *Optional prelude.* Surveys an existing codebase — builds its knowledge graph via the `understand` skill, distills a codebase map. | `.pipeline/CODEBASE.md`, `.ua/knowledge-graph.json` |
-| **`/wayfinder`** | *Optional stage 0.* Maps fogged work as decision tickets — grilling, research, prototype, task — resolved one per session until the way is clear. | `.pipeline/MAP.md`, `.pipeline/map/*.md` |
+| **`/pathfinder`** | *Optional stage 0.* Maps fogged work as decision tickets — grilling, research, prototype, task — resolved one per session until the way is clear. | `.pipeline/MAP.md`, `.pipeline/map/*.md` |
 | **`/vision`** | Interrogates the idea until intent, constraints and non-goals are explicit. No design. | `.pipeline/VISION.md` |
 | **`/blueprint`** | Turns intent into a technical design: boundaries, seams, data model, risks. | `.pipeline/BLUEPRINT.md` |
 | **`/roadmap`** | *Optional.* Orders epics with dependency edges. Skip for single-epic work. | `.pipeline/ROADMAP.md` |
@@ -47,7 +47,7 @@ Model-invoked — reach for them whenever they apply, inside any stage or on the
 | `tdd` | Red-green-refactor, one vertical slice at a time. |
 | `domain-modeling` | Sharpening terminology until words mean one thing. |
 | `codebase-design` | Deep modules: small interfaces, clean seams, testable through the interface. |
-| `grilling` | Stress-testing a plan or decision — one question at a time, recommendation attached. |
+| `grilling` | Stress-testing a plan or decision — dependency-ordered question rounds, recommendations attached. |
 | `prototype` | Answering a design question with throwaway runnable code. |
 | `research` | Settling an external question against primary sources, with citations. |
 | `resolving-merge-conflicts` | In-progress merges and rebases, resolved by intent. |
@@ -75,14 +75,14 @@ These apply to every skill here.
 
 ```
 skills/
-  pipeline/   discover, wayfinder, vision, blueprint, roadmap, refine,
+  pipeline/   discover, pathfinder, vision, blueprint, roadmap, refine,
               implement, verify
   craft/      diagnosing-bugs, tdd, domain-modeling, codebase-design,
               grilling, prototype, research, resolving-merge-conflicts
   meta/       compass, writing-skills
 ```
 
-Install with `node install.mjs` — see [README.md](./README.md).
+Install with `node install.mjs` and validate edits with `node scripts/validate-skills.mjs` — see [README.md](./README.md).
 
 ## Credits
 

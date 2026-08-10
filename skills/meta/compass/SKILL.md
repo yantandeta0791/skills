@@ -1,6 +1,6 @@
 ---
 name: compass
-description: Work out which pipeline stage or craft skill fits the situation. Use when unsure where to start, when picking up work mid-flight, when asked "what should I do next", or when resuming a project after time away.
+description: Use when unsure where to start, when picking up work mid-flight, when asked "what should I do next", or when resuming a project after time away.
 disable-model-invocation: true
 ---
 
@@ -22,8 +22,8 @@ Check git state too: an in-progress merge or rebase, or a branch with uncommitte
 
 | Situation | Skill |
 |---|---|
-| An existing codebase nobody has surveyed — no `.pipeline/CODEBASE.md` | `/discover` |
-| Work is huge and the way there is fogged — decisions outnumber answers | `/wayfinder` |
+| Non-trivial planning in an unfamiliar existing codebase that has no current `.pipeline/CODEBASE.md` | `/discover` |
+| Work is huge and the way there is fogged — decisions outnumber answers | `/pathfinder` |
 | Idea is vague, or you are guessing at intent | `/vision` |
 | Intent is clear, design is not | `/blueprint` |
 | Design is clear, work spans weeks or subsystems | `/roadmap` |

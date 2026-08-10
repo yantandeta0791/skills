@@ -1,258 +1,69 @@
 ---
 name: tdd
-description: Red-green-refactor discipline for writing features and fixing bugs test-first, plus the rules that make the resulting tests worth keeping. Use when the user wants to build or fix something test-first, mentions TDD or "red-green-refactor", asks for tests to be written, or is about to write implementation code for new behavior.
+description: Use when the user wants to build or fix production behavior test-first, mentions TDD or "red-green-refactor", asks for durable tests, or is about to implement production logic. Do not use for throwaway prototypes, generated code, or declarative configuration.
 ---
 
 # Test-Driven Development
 
-Write the test first. Watch it fail. Write the minimum code that makes it pass.
+Work in a red → green → refactor loop: establish one missing behavior with a failing test, add only enough code to make it pass, then improve the structure while the suite stays green.
 
-**Core principle:** if you didn't watch the test fail, you don't know whether it tests
-the right thing — or anything at all.
+The value of red is evidence. A test first observed passing proves only that the behavior exists; it does not prove the test can detect its absence.
 
-This skill is both the loop and the reference that makes the loop produce tests worth
-keeping: what a good test is, where tests go, the anti-patterns, and the rules of the
-cycle. Every section applies on every cycle — consult them during the loop, not after.
+## Scope the loop
 
-## The Iron Law
+Use TDD for new behavior, bug fixes, branching logic, parsers, state transitions, and money, authorization, or security paths. Generated code, declarative configuration, and throwaway prototypes may need a different verification method; state why before skipping the loop.
 
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
+Do not delete or overwrite user-authored implementation to manufacture a test-first history. If implementation already exists, preserve it. Write a characterization or regression test, prove that the test can detect the relevant break with a safe temporary mutation or against the known-bad revision, then restore the code and continue from evidence.
 
-Wrote the code before the test? Delete it and start over. Not "keep it as reference",
-not "adapt it while writing the test" — you will adapt it, and that is testing after.
-Implement fresh from the test.
+## Test at an agreed seam
 
-**Always applies:** new features, bug fixes, behavior changes.
+A **seam** is the public interface where behavior can be observed without reaching into internals. Name the seam before writing the test and confirm it with the user when it was not already established by `/refine`.
 
-**Ask the user before skipping:** throwaway prototypes, generated code, configuration.
+Use the project's domain vocabulary from `.pipeline/REQUIREMENTS.md` when present, and read relevant ADRs. If the public interface or seam is itself uncertain, apply `codebase-design` first.
 
-Thinking "skip TDD just this once"? That thought is the rationalization, not the
-exception.
-
-## What a good test is
-
-Tests verify behavior through public interfaces, not implementation details. The code
-can change entirely; the tests shouldn't. A good test reads like a specification —
-"user can checkout with valid cart" tells you exactly what capability exists — and
-survives refactors because it doesn't care about internal structure.
-
-Two rules govern everything:
-
-1. **Every test names the break it catches.** Before writing the body, answer: what
-   production change would make this test fail, and is that change a bug or a decision?
-   If only a deliberate decision could fail it, it is a change detector — it fires on
-   redesign and sleeps through bugs.
-2. **Every test exercises the real thing.** Real code paths, real components, real
-   collaborators. Mocks are earned at system boundaries, never assumed.
-
-See [tests.md](tests.md) for good and bad examples, and [mocking.md](mocking.md) for
-when and how to mock.
-
-## Seams — where tests go
-
-A **seam** is the public boundary you test at: the interface where you observe behavior
-without reaching inside. Tests live at seams, never against internals.
-
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under
-test and confirm them with the user. No test is written at an unconfirmed seam. You
-can't test everything — agreeing the seams up front is how testing effort lands on
-critical paths and complex logic instead of on every edge case.
-
-Ask: "What's the public interface, and which seams should we test?"
-
-Working from a pipeline work item? `/refine` already named its test seam. Use that one
-rather than renegotiating it. Name tests in the project's domain vocabulary — see
-`.pipeline/REQUIREMENTS.md` if it exists — so a test name reads as a statement about the
-product, not about the code.
+See [tests.md](tests.md) for complete examples and [mocking.md](mocking.md) before adding any mock, fake, or test-only helper.
 
 ## The loop
 
-### RED — write one failing test
+### 1. Red — one missing behavior
 
-One behavior. Clear name. Real code.
+Write one test through the agreed seam. Its name states the observable capability, and its expected values come from an independent source of truth: a literal, worked example, or specification.
 
-```typescript
-// Good — clear name, real behavior, one thing
-test('retries failed operations 3 times', async () => {
-  let attempts = 0;
-  const operation = () => {
-    attempts++;
-    if (attempts < 3) throw new Error('fail');
-    return 'success';
-  };
+Run the narrowest useful test command and read the output. Confirm that it fails, rather than errors, and that the failure is caused by the missing behavior. A test that passes immediately may cover existing behavior or may be insensitive; investigate before implementation.
 
-  const result = await retryOperation(operation);
+### 2. Green — the smallest passing change
 
-  expect(result).toBe('success');
-  expect(attempts).toBe(3);
-});
-```
+Implement only what this test requires. Avoid speculative options, parameters, or adjacent cleanup. Run the focused test, then the relevant suite. Fix production code when the behavior is wrong; change the test only when the expectation or seam was wrong.
 
-```typescript
-// Bad — vague name, and it tests the mock rather than the code
-test('retry works', async () => {
-  const mock = jest.fn()
-    .mockRejectedValueOnce(new Error())
-    .mockRejectedValueOnce(new Error())
-    .mockResolvedValueOnce('success');
-  await retryOperation(mock);
-  expect(mock).toHaveBeenCalledTimes(3);
-});
-```
+### 3. Refactor — behavior preserved
 
-If the name needs an "and", it is two tests.
+While green, remove duplication, improve names, and extract helpers. Re-run tests after each structural step. A redesigned public interface or moved responsibility is a separate design decision, not incidental cleanup.
 
-### Verify RED — watch it fail
+### 4. Repeat vertically
 
-**Mandatory. Never skip.** Run the single test file and read the output.
+Take the next observable slice based on what the previous cycle taught. Avoid writing all tests first and all implementation second; that locks in an imagined structure before feedback arrives.
 
-Confirm all three:
+## Tests worth keeping
 
-- It **fails**, rather than erroring on a typo or import.
-- The failure message is the one you expected.
-- It fails **because the behavior is missing**.
+- **Name the break.** State which realistic production mistake the test catches.
+- **Exercise the real path.** Use real components; substitute only at earned system boundaries.
+- **Observe through the interface.** Do not verify via private methods or database side channels.
+- **Derive expectations independently.** Recomputing the answer the way production does creates a tautology.
+- **Test your contract, not the framework.** Upstream mechanics belong to upstream tests.
 
-**Passes already?** You are testing behavior that already exists. Fix the test.
-**Errors?** Fix the error and rerun until it fails for the right reason.
+Mentally mutate each protected behavior: wrong constant, wrong branch, missing side effect, empty return, or missing boundary validation. If no test would fail, the behavior is not yet protected.
 
-### GREEN — minimal code
+## Bugs
 
-Write the simplest thing that passes the test. No extra options, no speculative
-parameters, no "while I'm here" improvements.
+When the root cause is unknown, apply `diagnosing-bugs` first. Its minimized reproduction becomes the red test when a stable seam exists. If no correct automated seam exists, document the verification method instead of forcing a brittle test.
 
-```typescript
-// Good — just enough to pass
-async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
-  for (let i = 0; i < 3; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      if (i === 2) throw e;
-    }
-  }
-  throw new Error('unreachable');
-}
-```
+## Exit evidence
 
-An implementation with `maxRetries`, `backoff`, and an `onRetry` callback when one test
-asked for three retries is not thoroughness, it is untested code.
-
-### Verify GREEN — watch it pass
-
-**Mandatory.** Run the test file, then the rest of the suite.
-
-- Target test passes.
-- Every other test still passes.
-- Output is pristine — no stray errors, no new warnings.
-
-**Test fails?** Fix the code, not the test. **Other tests fail?** Fix them now, not
-later.
-
-### REFACTOR — clean up while green
-
-Only after green, and only behavior-preserving: remove duplication, improve names,
-extract helpers. Add no behavior, and keep the suite green after every step.
-
-Anything bigger — reshaping an interface, moving responsibilities, restructuring
-modules — is not part of this cycle. It belongs to a deliberate review pass, where it
-gets its own attention instead of riding along inside a feature change.
-
-### Repeat — one vertical slice at a time
-
-One seam, one test, one minimal implementation, then the next. Each test is a **tracer
-bullet** that responds to what the last cycle taught you.
-
-Do **not** write all the tests first and then all the implementation. Bulk tests verify
-_imagined_ behavior: you end up testing the shape of things rather than user-facing
-behavior, the tests go insensitive to real changes, and you commit to a test structure
-before you understand the implementation.
-
-## Anti-patterns
-
-- **Implementation-coupled** — mocks internal collaborators, tests private methods, or
-  verifies through a side channel (querying the database directly instead of using the
-  interface). The tell: the test breaks when you refactor, but behavior hasn't changed.
-- **Tautological** — the assertion recomputes the expected value the way the code does
-  (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant
-  asserted equal to itself), so it passes by construction and can never disagree with
-  the code. Expected values must come from an independent source of truth — a known-good
-  literal, a worked example, the specification.
-- **Horizontal slicing** — all tests first, then all implementation. See the loop above.
-- **Asserting on mocks** — a mock assertion passes when the mock is present and fails
-  when it is absent. It says nothing about your code.
-- **Testing the framework** — the route your code registers is your contract; that the
-  router then invokes the handler is the framework's test to write, not yours.
-
-## The mutation check
-
-Before calling a test file done, mentally mutate the production code. At least one test
-should fail for each realistic mutation:
-
-- Wrong constant or argument
-- Wrong branch taken
-- Missing state change or side effect
-- Empty or default return
-- Missing validation for zero, empty, null, unauthorized, or malformed input
-
-A mutation nothing catches means the behavior is unprotected, or the test is
-tautological.
-
-## Common rationalizations
-
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. The test takes thirty seconds. |
-| "I'll test after" | Tests written after pass immediately, which proves nothing. You never watched it fail, so you never proved it can catch the bug. |
-| "Tests after achieve the same thing — spirit, not ritual" | Tests-after answer "what does this do?"; tests-first answer "what should this do?" Tests written after are biased by the code you already wrote. |
-| "Already tested it by hand" | Manual testing has no record, no rerun, and no coverage of the case you forgot under pressure. |
-| "Deleting hours of work is wasteful" | Sunk cost — that time is spent either way. The choice is confidence versus code you can't trust. |
-| "Keep it as reference, write the tests first" | You'll adapt it. That's testing after. |
-| "I need to explore first" | Fine. Throw the exploration away, then start with TDD. |
-| "This is hard to test" | Listen to the test. Hard to test means hard to use. |
-| "TDD will slow me down" | TDD is the pragmatic path: it catches bugs before commit and lets you refactor without fear. The shortcut ends in production debugging. |
-| "This code has no tests already" | You're improving it. Add tests for what you touch. |
-
-## Red flags — stop and start over
-
-Code before test · test written after implementation · test passed on the first run ·
-can't explain why it failed · "tests will come later" · "just this once" · "keep it as
-reference" · "I already tested it manually" · "TDD is dogmatic, I'm being pragmatic" ·
-"this case is different because…"
-
-All of these mean the same thing: delete the code, start with the test.
-
-## When stuck
-
-| Problem | Solution |
-|---------|----------|
-| Don't know how to test it | Write the API you wish existed. Write the assertion first. Ask the user. |
-| Test is too complicated | The design is too complicated. Simplify the interface. |
-| Must mock everything | The code is too coupled. Inject dependencies. |
-| Setup is enormous | Extract helpers. Still complex? Simplify the design. |
-
-## Fixing bugs
-
-Never fix a bug without a test that reproduces it. Write the failing test first, then
-run the loop — it both proves the fix and prevents the regression. For bugs where the
-cause isn't yet known, diagnose first with the `diagnosing-bugs` skill; the minimised
-reproduction it produces is your failing test.
-
-## Verification checklist
-
-Before calling the work complete:
-
-- [ ] Every new behavior is covered by a test at an agreed seam
-- [ ] You watched each test fail before implementing
-- [ ] Each test failed for the expected reason
-- [ ] You wrote the minimum code to pass each test
-- [ ] The full suite passes and the output is pristine
-- [ ] Tests exercise real code; mocks only at system boundaries
-- [ ] Edge cases and error paths are covered
-- [ ] The mutation check passes
-
-Can't check every box? You skipped TDD.
+- [ ] Every new behavior is covered at an agreed seam, or an alternative verification method is justified
+- [ ] Each new test was observed detecting the missing or broken behavior
+- [ ] Focused and relevant full-suite commands pass with clean output
+- [ ] Tests exercise real behavior; doubles sit only at system boundaries
+- [ ] Expected values are independent of the code under test
 
 ---
 *Adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [obra/superpowers](https://github.com/obra/superpowers), MIT.*

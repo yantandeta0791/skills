@@ -1,6 +1,6 @@
 ---
 name: refine
-description: Break one epic into independently shippable work items with acceptance criteria, blocking edges, and named test seams. Use after /blueprint or /roadmap, before building. Produces .pipeline/work/<nn>-<slug>.md files ready for /implement.
+description: Use after /blueprint or /roadmap when one epic needs independently shippable work items before building.
 disable-model-invocation: true
 ---
 
