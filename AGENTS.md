@@ -13,13 +13,13 @@ A curated set of skills for AI coding agents: a staged delivery pipeline — six
 | **`/discover`** | *Optional prelude.* Surveys an existing codebase — builds its knowledge graph via the `understand` skill, distills a codebase map. | `.pipeline/CODEBASE.md`, `.ua/knowledge-graph.json` |
 | **`/wayfinder`** | *Optional stage 0.* Maps fogged work as decision tickets — grilling, research, prototype, task — resolved one per session until the way is clear. | `.pipeline/MAP.md`, `.pipeline/map/*.md` |
 | **`/vision`** | Interrogates the idea until intent, constraints and non-goals are explicit. No design. | `.pipeline/VISION.md` |
-| **`/blueprint`** | Turns intent into a technical design: boundaries, seams, data model, risks. | `.pipeline/BLUEPRINT.md` |
+| **`/blueprint`** | Turns intent into a technical design: boundaries, seams, data model, risks. | `.pipeline/BLUEPRINT.md`, `docs/adr/`, one `spec` issue |
 | **`/roadmap`** | *Optional.* Orders epics with dependency edges. Skip for single-epic work. | `.pipeline/ROADMAP.md` |
-| **`/refine`** | Cuts one epic into independently shippable items with executable acceptance criteria. | `.pipeline/work/*.md` |
+| **`/refine`** | Cuts one epic into independently shippable items with executable acceptance criteria. | GitHub issues labelled `grill`, `prototype`, `test`, `execute` |
 | **`/implement`** | Builds each item in a fresh-context subagent, test-first at the agreed seam. | code, atomic commits |
 | **`/verify`** | Reviews on two axes — standards and spec fidelity — then proves it by running things. | a verdict, with evidence |
 
-**Stages are skippable.** A one-file fix goes straight to `/implement` and `/verify`. Ceremony that earns nothing is the failure mode this repo exists to avoid.
+**Stages are skippable.** The size gate is one pull request: work that fits in one goes straight to `/implement` and `/verify`; larger work runs the full pipeline. The short rule is in [WORKFLOW.md](./WORKFLOW.md). Ceremony that earns nothing is the failure mode this repo exists to avoid.
 
 **Going backwards is normal.** When `/implement` finds the design does not hold, return to `/blueprint`.
 
@@ -33,7 +33,7 @@ One continuous file, `.pipeline/REQUIREMENTS.md`, written and read by every stag
 - **Domain vocabulary** — agreed domain terms, and what they explicitly do not mean.
 - **Open questions** — unresolved, with owners.
 
-Hard-to-reverse architectural trade-offs get numbered ADRs in `.pipeline/adr/`.
+Hard-to-reverse architectural trade-offs get numbered ADRs in `docs/adr/`.
 
 This is what makes the next session cheap: a fresh agent reads `REQUIREMENTS.md` and knows what was already settled.
 

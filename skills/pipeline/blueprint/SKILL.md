@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Turn a confirmed vision into a technical design — boundaries, seams, data model, interfaces, risks. Use after /vision, or when you have clear requirements and need a spec before writing code. Produces .pipeline/BLUEPRINT.md.
+description: Turn a confirmed vision into a technical design — boundaries, seams, data model, interfaces, risks. Use after /vision, or when you have clear requirements and need a spec before writing code. Produces .pipeline/BLUEPRINT.md, ADRs in docs/adr/ and one spec issue.
 disable-model-invocation: true
 ---
 
@@ -76,7 +76,25 @@ Write `.pipeline/BLUEPRINT.md`:
 <what and why>
 ```
 
-Significant architectural choices become ADRs in `.pipeline/adr/NNNN-<slug>.md`. Everything else lands in the Decisions table of `.pipeline/REQUIREMENTS.md`.
+Significant architectural choices become ADRs in `docs/adr/NNNN-<slug>.md`. Everything else lands in the Decisions table of `.pipeline/REQUIREMENTS.md`.
+
+Then publish **one spec issue** on GitHub, labelled `spec` (create the label first: `gh label create spec --force`). It is the page the user returns to, so keep it short:
+
+```markdown
+## Outcome
+<observably true when done — from VISION.md>
+
+## Definition of done
+<one sentence, plus the exact command or URL that proves it>
+
+## Non-goals
+<from VISION.md. An idea the outcome does not need becomes a `later` issue, never code.>
+
+## Design
+<the Approach paragraph, and links to the ADRs>
+```
+
+The definition of done is fixed here. Work stops when that check passes. If the repo has no GitHub remote, keep the same four sections at the top of `BLUEPRINT.md`.
 
 ## Exit criteria
 
@@ -85,6 +103,7 @@ Significant architectural choices become ADRs in `.pipeline/adr/NNNN-<slug>.md`.
 - [ ] At least one rejected alternative is recorded
 - [ ] Reuse of existing code is stated, not implied
 - [ ] The user has confirmed the read-back
+- [ ] The spec issue exists and its definition of done names a runnable check
 
 ## Next
 

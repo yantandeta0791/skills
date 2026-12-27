@@ -21,7 +21,11 @@ Runtime-neutral: no skill here names a specific tool. Works with Claude Code, Co
 - **`/implement`** — build each item in a fresh-context subagent, test-first at the seam agreed in `/blueprint`.
 - **`/verify`** — review on two independent axes, standards and spec fidelity, then prove it by running things.
 
-Stages are skippable and the flow runs backwards when it needs to. A one-file fix goes straight to `/implement` and `/verify`. `/compass` routes when you are not sure where you are.
+Stages are skippable and the flow runs backwards when it needs to. The size gate is one pull request: work that fits in one goes straight to `/implement` and `/verify`, larger work runs the full pipeline. [WORKFLOW.md](./WORKFLOW.md) is the short rule every runtime loads.
+
+![MVP workflow: size gate, then grill, ADRs, spec issue, tickets, test-first build, review, docs](docs/workflow.svg)
+
+Diagram source: [docs/workflow.archify.json](docs/workflow.archify.json). `/compass` routes when you are not sure where you are.
 
 ## State
 
@@ -34,9 +38,11 @@ Everything the pipeline learns lands in one place in the project you are working
   MAP.md            the decision map, when work started fogged
   VISION.md         BLUEPRINT.md   ROADMAP.md
   map/              one file per decision ticket
-  work/             one file per work item
-  adr/              hard-to-reverse architectural trade-offs
+  work/             one file per work item, only when the repo has no GitHub remote
+docs/adr/           hard-to-reverse architectural trade-offs
 ```
+
+The spec and the work items are GitHub issues in the same repo: one `spec` issue from `/blueprint`, then one issue per work item from `/refine`, labelled `grill`, `prototype`, `test` or `execute`.
 
 A fresh agent reads `REQUIREMENTS.md` and knows what was already settled. That is the whole trick.
 

@@ -32,9 +32,11 @@ Dispatch two independent subagents. They must not see each other's findings; ind
 - names that lie about what the thing does
 - tests that assert behaviour rather than implementation
 
+When the **ponytail-review** skill is installed, Axis A runs through it: it reviews like the senior developer who gets paged, and it names what to cut. Code the criteria did not ask for is a finding.
+
 **Axis B — Spec fidelity.** Does the diff implement what was asked?
 
-- every acceptance criterion in the relevant `.pipeline/work/<nn>-*.md`, checked one by one against the code
+- every acceptance criterion in the work-item issue (or `.pipeline/work/<nn>-*.md`), checked one by one against the code
 - decisions and vocabulary in `.pipeline/REQUIREMENTS.md`, respected
 - non-goals from `.pipeline/VISION.md`, not quietly implemented anyway
 - scope creep: code in the diff that no criterion asked for
@@ -51,10 +53,16 @@ Actually run them, in this session:
 - the test suite
 - the type checker, linter, and build
 - where behaviour is user-visible, exercise it — start the thing, hit the endpoint, click the button
+- for infrastructure code: `terraform test` or an assertion on the plan, and `helm template` plus the policy check
+- when this closes the last item of a spec, the spec's definition-of-done check itself
 
 Read the output. Paste the relevant part into your report. If something fails, that is the finding.
 
-### 5. Report
+### 5. Update the docs
+
+When the change adds or alters a component, a flow or a data path, update the project docs and draw it with the **archify** skill. Commit the diagram beside the doc that explains it. A change with no structural effect needs no diagram — say so in the report.
+
+### 6. Report
 
 Findings ordered by severity, each with file, line, the concrete failure, and a suggested fix. Then the verdict:
 
@@ -79,11 +87,12 @@ State plainly what you could not verify. An unverified area named is useful; an 
 - [ ] Both axes ran independently
 - [ ] Every reported finding is concrete, with file, line and failure
 - [ ] Tests, types, lint and build were run this session, with output shown
+- [ ] Docs and diagram are updated, or the report says why none was needed
 - [ ] The verdict is stated, and unverified areas are named
 
 ## Next
 
-If blocked: fix, then re-run `/verify`. If passing: mark the work items `done`; when the epic's last item passes, mark the epic `done` in `.pipeline/ROADMAP.md`; then move to the next epic via `/refine`.
+If blocked: fix, then re-run `/verify`. If passing: close each work-item issue with a comment that quotes the evidence (or mark the file `done`); when the epic's last item passes, mark the epic `done` in `.pipeline/ROADMAP.md`; then move to the next epic via `/refine`.
 
 ---
 *Adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [obra/superpowers](https://github.com/obra/superpowers), MIT.*

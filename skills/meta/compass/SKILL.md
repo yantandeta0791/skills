@@ -54,7 +54,7 @@ Name the skill and say in one sentence what evidence pointed there. Do not narra
 
 **Do not run the work.** This skill routes and stops. If the answer is `/blueprint`, say so — do not start designing here.
 
-**Skipping stages is normal.** The pipeline is not a gate sequence. A one-file fix goes straight to `/implement` and `/verify`. A single-epic feature skips `/roadmap`. Ceremony that earns nothing is the failure mode this repo exists to avoid — say so when a stage should be skipped.
+**Skipping stages is normal.** The pipeline is not a gate sequence. The size gate is one pull request: work that fits in one goes straight to `/implement` and `/verify`; larger work starts at `/vision`. A single-epic feature skips `/roadmap`. Ceremony that earns nothing is the failure mode this repo exists to avoid — say so when a stage should be skipped.
 
 **Going backwards is normal too.** When `/implement` uncovers a design that does not hold, the honest route is back to `/blueprint`, not forward through `/verify`. Say that plainly rather than pushing on.
 

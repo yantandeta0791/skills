@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": { "title": "MVP workflow", "locale": "en", "quality_profile": "showcase", "output": "docs/workflow.html" },
+  "layout": { "mode": "auto" },
+  "lanes": [
+    { "id": "user", "label": "User" },
+    { "id": "plan", "label": "Plan (no code)" },
+    { "id": "build", "label": "Build and prove" },
+    { "id": "ex", "label": "Stops", "variant": "exception" }
+  ],
+  "mainPath": ["goal", "gate", "grill", "adr", "spec", "tickets", "red", "green", "review", "docs", "done"],
+  "nodes": [
+    { "id": "goal", "lane": "user", "type": "external", "label": "Goal", "sublabel": "states the task" },
+    { "id": "gate", "lane": "plan", "type": "backend", "icon": "decision", "label": "Size gate", "sublabel": "one PR or larger", "detail": "Larger when it creates a new repo, service or deployable, changes more than one layer or repo, contains a hard-to-reverse decision, or needs more than about one day or 400 changed lines. If not sure, it is larger." },
+    { "id": "grill", "lane": "plan", "type": "frontend", "label": "Grill", "sublabel": "/vision, one question", "detail": "One question at a time, each with a recommended answer, until outcome and non-goals are explicit." },
+    { "id": "adr", "lane": "plan", "type": "database", "label": "ADRs", "sublabel": "docs/adr/NNNN-slug.md" },
+    { "id": "spec", "lane": "plan", "type": "cloud", "label": "Spec issue", "sublabel": "done check, non-goals", "tag": "label: spec", "detail": "One GitHub issue: outcome, definition of done with a runnable check, non-goals, design." },
+    { "id": "tickets", "lane": "plan", "type": "cloud", "label": "Tickets", "sublabel": "/refine, one per slice", "tag": "4 kind labels", "detail": "One GitHub issue per vertical slice, labelled grill, prototype, test or execute. Ticket 1 is a deployed walking skeleton." },
+    { "id": "red", "lane": "build", "type": "backend", "label": "Failing test", "sublabel": "tdd: red first", "detail": "For infrastructure code: terraform test or an assertion on the plan, and helm template plus the policy check." },
+    { "id": "green", "lane": "build", "type": "backend", "label": "Make it pass", "sublabel": "one ticket only" },
+    { "id": "review", "lane": "build", "type": "security", "icon": "eye", "label": "Review", "sublabel": "/verify + ponytail" },
+    { "id": "docs", "lane": "build", "type": "frontend", "icon": "doc", "label": "Docs", "sublabel": "archify diagram" },
+    { "id": "done", "lane": "build", "type": "messagebus", "icon": "success", "label": "Done", "sublabel": "spec check passes" },
+    { "id": "later", "lane": "ex", "type": "security", "label": "Later issue", "sublabel": "never code now" },
+    { "id": "blocked", "lane": "ex", "type": "security", "label": "Blocked", "sublabel": "finding with evidence" }
+  ],
+  "edges": [
+    { "id": "e-plan", "from": "goal", "to": "gate", "label": "written plan", "variant": "emphasis" },
+    { "id": "e-large", "from": "gate", "to": "grill", "label": "larger than one PR", "variant": "emphasis" },
+    { "id": "e-small", "from": "gate", "to": "red", "label": "fits in one PR", "variant": "dashed", "role": "branch" },
+    { "id": "e-adr", "from": "grill", "to": "adr", "label": "hard decisions", "variant": "emphasis" },
+    { "id": "e-spec", "from": "adr", "to": "spec", "label": "publish", "variant": "emphasis" },
+    { "id": "e-tickets", "from": "spec", "to": "tickets", "label": "slice", "variant": "emphasis" },
+    { "id": "e-build", "from": "tickets", "to": "red", "label": "ticket 1: skeleton", "variant": "emphasis" },
+    { "id": "e-green", "from": "red", "to": "green", "label": "seen to fail", "variant": "emphasis" },
+    { "id": "e-review", "from": "green", "to": "review", "label": "test passes", "variant": "emphasis" },
+    { "id": "e-docs", "from": "review", "to": "docs", "label": "pass: close issue", "variant": "emphasis" },
+    { "id": "e-done", "from": "docs", "to": "done", "label": "last ticket", "variant": "emphasis" },
+    { "id": "e-next", "from": "docs", "to": "red", "label": "next ticket", "variant": "dashed", "role": "return" },
+    { "id": "e-blocked", "from": "review", "to": "blocked", "label": "blocking finding", "variant": "security", "role": "error" },
+    { "id": "e-fix", "from": "blocked", "to": "green", "label": "fix, re-verify", "variant": "dashed", "role": "branch" },
+    { "id": "e-later", "from": "green", "to": "later", "label": "idea outside spec", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Goal: minimum working product", "items": ["It runs, deploys, can be tested and can be extended", "Work stops when the spec's done check passes"] },
+    { "dot": "rose", "title": "What stops scope growth", "items": ["Nothing is built that no ticket asked for", "An extra idea becomes an issue labelled later"] }
+  ]
+}

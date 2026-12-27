@@ -1,6 +1,6 @@
 ---
 name: refine
-description: Break one epic into independently shippable work items with acceptance criteria, blocking edges, and named test seams. Use after /blueprint or /roadmap, before building. Produces .pipeline/work/<nn>-<slug>.md files ready for /implement.
+description: Break one epic into independently shippable work items with acceptance criteria, blocking edges, and named test seams. Use after /blueprint or /roadmap, before building. Produces one GitHub issue per work item, labelled by kind, ready for /implement.
 disable-model-invocation: true
 ---
 
@@ -28,6 +28,8 @@ The discipline check: for each item, finish the sentence *"when this merges, som
 
 Size them so one item is one focused build session. If an item feels like it needs a plan of its own, split it again.
 
+**Item 1 is a walking skeleton.** On new work, the first item is the thinnest end-to-end slice, deployed to a real environment. It proves the path from commit to running software before any feature depends on it. Every later item extends something that already runs.
+
 **Prefactor first.** While cutting, look for preparatory refactorings that would make the real change easy — make the change easy, then make the easy change. A prefactoring is its own item, sequenced before the items it eases, and it must leave behaviour unchanged.
 
 **The wide-refactor exception.** Vertical slicing fails for one case: a mechanical change whose blast radius fans across the whole codebase — renaming a column, retyping a shared symbol — where a single edit breaks thousands of call sites and no vertical slice can land green. Do not force it into a tracer bullet; sequence it as **expand–contract**:
@@ -52,9 +54,22 @@ Pull the seam from the blueprint: which interface does this item get tested thro
 
 State which items block which. Be strict — an item is blocked only if it genuinely cannot start. Everything unblocked can build in parallel, and `/implement` uses exactly this to decide what runs concurrently.
 
-### 6. Read the breakdown back
+### 6. Give each item a kind
 
-Before writing anything, present the breakdown as a numbered list — for each item its title, what it delivers, and what blocks it — and ask:
+Not every item is ready to build. Label each one:
+
+| Label | Meaning | Resolved by |
+|---|---|---|
+| `grill` | A decision is still open. The user must answer questions first. | the `grilling` skill, then re-label |
+| `prototype` | A design question needs throwaway code to answer it. | the `prototype` skill, then re-label |
+| `test` | Verification only: a test harness, an acceptance check, a deploy smoke test. | `/implement` |
+| `execute` | Ready to build test-first. Criteria and seam are complete. | `/implement` |
+
+Only `test` and `execute` items go to `/implement`. An idea that the spec's outcome does not need becomes an issue labelled `later`, never an item in this epic.
+
+### 7. Read the breakdown back
+
+Before writing anything, present the breakdown as a numbered list — for each item its title, its kind, what it delivers, and what blocks it — and ask:
 
 - Does the granularity feel right — too coarse, too fine?
 - Does each blocking edge genuinely gate, or just feel natural?
@@ -64,14 +79,11 @@ Iterate until the user approves. An unapproved breakdown that gets built is scop
 
 ## Output
 
-One file per work item at `.pipeline/work/<nn>-<slug>.md`:
+One GitHub issue per work item, in the repo that holds the code. Publish blockers first, so each later issue can name real issue numbers. Create the labels once per repo (`gh label create <name> --force` for `grill`, `prototype`, `test`, `execute`, `later`), then `gh issue create --label <kind>` with this body:
 
 ```markdown
-# <nn> — <title>
-
-**Epic:** <epic name, or "standalone">
-**Blocked by:** <item numbers, or "—">
-**Status:** todo
+**Spec:** #<spec issue from /blueprint, or "standalone">
+**Blocked by:** #<issue numbers, or "—">
 
 ## When this merges, someone can
 <the observable capability, in one sentence>
@@ -87,17 +99,19 @@ One file per work item at `.pipeline/work/<nn>-<slug>.md`:
 <constraints, gotchas, prior art to reuse>
 ```
 
-Status is `todo`, `building`, `review`, or `done`.
+An open issue is not done. An issue closes only in `/verify`, with the evidence in a comment.
 
 Avoid specific file paths and code snippets in items — they go stale fast. One exception: when a `prototype` produced a snippet that encodes a decision more precisely than prose can (a state machine, a reducer, a schema), inline the decision-rich part and note where it came from.
 
-If the project uses a real issue tracker, publish these there instead and record the issue links here — but keep the acceptance criteria and test seam intact, since those are what the later stages consume.
+If the repo has no GitHub remote, write the same body to `.pipeline/work/<nn>-<slug>.md` with a `**Kind:**` and a `**Status:**` line (`todo`, `building`, `review`, `done`) instead.
 
 ## Exit criteria
 
 - [ ] Every item completes "when this merges, someone can ..."
 - [ ] Every acceptance criterion is executable and can fail
 - [ ] Every item names its test seam
+- [ ] Every item has exactly one kind label
+- [ ] On new work, item 1 is a deployed walking skeleton
 - [ ] Blocking edges are declared and each has been challenged once
 - [ ] No item is large enough to need its own plan
 - [ ] Wide refactors are sequenced expand–contract, not forced into slices
@@ -105,7 +119,7 @@ If the project uses a real issue tracker, publish these there instead and record
 
 ## Next
 
-`/implement` — build the unblocked items.
+`/implement` — build the unblocked `test` and `execute` items. Resolve `grill` and `prototype` items first if they block.
 
 ---
 *Adapted from [mattpocock/skills](https://github.com/mattpocock/skills), MIT.*

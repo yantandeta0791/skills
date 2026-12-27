@@ -14,7 +14,8 @@ Merely *reading* `.pipeline/REQUIREMENTS.md` for vocabulary is not this skill �
 ```
 /
 ├── .pipeline/
-│   ├── REQUIREMENTS.md              ← requirements, decisions, domain vocabulary
+│   └── REQUIREMENTS.md              ← requirements, decisions, domain vocabulary
+├── docs/
 │   └── adr/
 │       ├── 0001-event-sourced-orders.md
 │       └── 0002-postgres-for-write-model.md
@@ -23,9 +24,9 @@ Merely *reading* `.pipeline/REQUIREMENTS.md` for vocabulary is not this skill �
 
 `.pipeline/REQUIREMENTS.md` is the single continuous state file. Every pipeline stage reads and writes it. The domain model lives there in a `## Domain Vocabulary` section alongside the decisions and open questions.
 
-ADRs are a separate concept and live in their own files under `.pipeline/adr/`. A decision recorded in `REQUIREMENTS.md` is a running note; an ADR is a durable, numbered record of a hard-to-reverse choice.
+ADRs are a separate concept and live in their own files under `docs/adr/`. A decision recorded in `REQUIREMENTS.md` is a running note; an ADR is a durable, numbered record of a hard-to-reverse choice.
 
-Create files lazily — only when you have something to write. If `.pipeline/REQUIREMENTS.md` has no `## Domain Vocabulary` section, add one when the first term is resolved. If `.pipeline/adr/` does not exist, create it when the first ADR is needed.
+Create files lazily — only when you have something to write. If `.pipeline/REQUIREMENTS.md` has no `## Domain Vocabulary` section, add one when the first term is resolved. If `docs/adr/` does not exist, create it when the first ADR is needed.
 
 ## During the session
 

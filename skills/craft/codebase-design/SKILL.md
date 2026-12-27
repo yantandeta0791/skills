@@ -115,7 +115,7 @@ Good interfaces make testing natural:
 
 ## Relationship to the pipeline
 
-/blueprint uses this vocabulary to name modules and place seams; /refine uses it to reshape interfaces that turned out shallow. Name the modules with the domain terms recorded in `.pipeline/REQUIREMENTS.md` — see the domain-modeling skill — so architecture language and domain language agree. When a seam placement is hard to reverse and was a real trade-off, record it as an ADR in `.pipeline/adr/`.
+/blueprint uses this vocabulary to name modules and place seams; /refine uses it to reshape interfaces that turned out shallow. Name the modules with the domain terms recorded in `.pipeline/REQUIREMENTS.md` — see the domain-modeling skill — so architecture language and domain language agree. When a seam placement is hard to reverse and was a real trade-off, record it as an ADR in `docs/adr/`.
 
 ---
 *Adapted from [mattpocock/skills](https://github.com/mattpocock/skills), MIT.*

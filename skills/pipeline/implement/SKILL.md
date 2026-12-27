@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Build the refined work items — each in a fresh-context subagent, test-first at the agreed seams, committed atomically. Use when work items exist and are ready to build, or when the user says "build it" / "implement this". Updates .pipeline/work/ and .pipeline/REQUIREMENTS.md.
+description: Build the refined work items — each in a fresh-context subagent, test-first at the agreed seams, committed atomically. Use when work items exist and are ready to build, or when the user says "build it" / "implement this". Updates the work-item issues and .pipeline/REQUIREMENTS.md.
 disable-model-invocation: true
 ---
 
@@ -18,15 +18,17 @@ Two disciplines make this stage work, and both are non-negotiable:
 
 ### 1. Pick the buildable set
 
-Read `.pipeline/work/`. Select items whose blocking edges are all satisfied. These can build concurrently.
+List the open work-item issues labelled `test` or `execute` (`gh issue list --label execute`), or read `.pipeline/work/` when the repo has no GitHub remote. Select items whose blocking edges are all satisfied. Items labelled `grill` or `prototype` are not buildable — resolve them with the user first.
+
+Build one item at a time by default: red test, green, commit, then the next. Unblocked items can build concurrently when the user asks for speed.
 
 Confirm the set with the user before dispatching if more than two items will run at once — concurrent builds touching the same files need worktree isolation, and that is a decision worth stating out loud.
 
 ### 2. Dispatch one subagent per item
 
-Mark each item `building` in its file as you dispatch it, and if the epic's row in `.pipeline/ROADMAP.md` still reads `todo`, set it `building` too. Then give each subagent everything it needs and nothing more:
+Mark each item `building` as you dispatch it — assign the issue, or set the status in its file — and if the epic's row in `.pipeline/ROADMAP.md` still reads `todo`, set it `building` too. Then give each subagent everything it needs and nothing more:
 
-- the work item file, verbatim
+- the work item, verbatim
 - the relevant extract of `.pipeline/BLUEPRINT.md` — interfaces, data model, its test seam
 - the Domain Vocabulary and Decisions it must respect from `.pipeline/REQUIREMENTS.md`
 - the repo's coding standards, and the instruction to match surrounding code
@@ -51,7 +53,7 @@ Do not commit until the item's own tests pass. Do not push or open a pull reques
 
 ### 5. Close each item out
 
-Mark the item `review` in its file — `/verify` moves it to `done`, and the epic with it. Report to the user what was built, what deviated, and what remains.
+Comment on the issue with the commit and the passing test output, and leave it open — `/verify` closes it, and the epic with it. For a file-based item, mark it `review`. Report to the user what was built, what deviated, and what remains.
 
 ## The failure mode to avoid
 
