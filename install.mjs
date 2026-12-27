@@ -35,6 +35,8 @@ const TARGETS = {
   claude: "~/.claude/skills",
   codex: "~/.codex/skills",
   gemini: "~/.gemini/skills",
+  antigravity: "~/.gemini/antigravity/global_skills",
+  "antigravity-ide": "~/.gemini/antigravity-ide/global_skills",
   opencode: "~/.config/opencode/skill",
   copilot: "~/.config/copilot/skills",
 };
