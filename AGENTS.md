@@ -49,6 +49,7 @@ Model-invoked — reach for them whenever they apply, inside any stage or on the
 | `codebase-design` | Deep modules: small interfaces, clean seams, testable through the interface. |
 | `grilling` | Stress-testing a plan or decision — one question at a time, recommendation attached. |
 | `prototype` | Answering a design question with throwaway runnable code. |
+| `polish` | Turning a working first draft into something good to look at and use. |
 | `research` | Settling an external question against primary sources, with citations. |
 | `resolving-merge-conflicts` | In-progress merges and rebases, resolved by intent. |
 | `understand` | Building an interactive knowledge graph of a codebase — the engine behind `/discover`. External dependency: the [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) plugin, installed separately. |
@@ -78,7 +79,8 @@ skills/
   pipeline/   discover, wayfinder, vision, blueprint, roadmap, refine,
               implement, verify
   craft/      diagnosing-bugs, tdd, domain-modeling, codebase-design,
-              grilling, prototype, research, resolving-merge-conflicts
+              grilling, prototype, polish, research,
+              resolving-merge-conflicts
   meta/       compass, writing-skills
 ```
 
