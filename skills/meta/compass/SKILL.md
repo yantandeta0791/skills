@@ -43,6 +43,7 @@ Check git state too: an in-progress merge or rebase, or a branch with uncommitte
 | A design question needs an answer before committing to it | `prototype` |
 | It works, but it looks rough, or people will see and use it | `polish` |
 | An external fact is unverified — an API, a limit, a version's behaviour | `research` |
+| A project, service or process needs documentation | `writing-docs` |
 | Mid-merge or mid-rebase with conflicts | `resolving-merge-conflicts` |
 | Writing or fixing a skill in this repo | `writing-skills` |
 

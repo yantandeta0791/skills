@@ -52,6 +52,7 @@ Model-invoked — reach for them whenever they apply, inside any stage or on the
 | `polish` | Turning a working first draft into something good to look at and use. |
 | `research` | Settling an external question against primary sources, with citations. |
 | `resolving-merge-conflicts` | In-progress merges and rebases, resolved by intent. |
+| `writing-docs` | Project documentation as a themed MkDocs site with interactive Archify diagrams. Needs the `archify` skill, installed separately. |
 | `understand` | Building an interactive knowledge graph of a codebase — the engine behind `/discover`. External dependency: the [Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) plugin, installed separately. |
 
 ## Meta
@@ -80,7 +81,7 @@ skills/
               implement, verify
   craft/      diagnosing-bugs, tdd, domain-modeling, codebase-design,
               grilling, prototype, polish, research,
-              resolving-merge-conflicts
+              resolving-merge-conflicts, writing-docs
   meta/       compass, writing-skills
 ```
 
