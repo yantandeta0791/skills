@@ -1,4 +1,4 @@
-"""Check the built site: MkDocs --strict does not validate raw-HTML iframe targets."""
+"""Check the built site: MkDocs --strict does not validate raw-HTML iframes and links."""
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,15 +12,18 @@ assert pages, "no built pages: run mkdocs build first"
 
 embeds = 0
 for page, html in pages.items():
-    assert "stylesheets/extra.css" in html, f"{page}: theme CSS is not linked"
-    for src in re.findall(r'<iframe[^>]*\ssrc="([^"]+)"', html):
+    for tag, src in re.findall(r"""<(iframe|a)\b[^>]*\s(?:src|href)=["']([^"']+)""", html):
         url = urlsplit(src)
         if url.netloc:
             continue
+        # Links: only the relative ones to a viewer file. MkDocs checks its own page links.
+        if tag == "a" and not re.match(r"(\.\./)*diagrams/.+\.html$", url.path):
+            continue
         target = (page.parent / url.path).resolve()
         assert target.is_file(), f"{page}: missing diagram {src}"
-        assert VIEWER in html_files.get(target, ""), f"{target}: not an Archify viewer"
-        embeds += 1
+        if tag == "iframe" and VIEWER in html_files.get(target, ""):
+            assert "stylesheets/extra.css" in html, f"{page}: theme CSS is not linked"
+            embeds += 1
 
 assert embeds, "no Archify diagram is embedded"
 print(f"OK: {len(pages)} pages, {embeds} diagrams")

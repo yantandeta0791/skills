@@ -13,7 +13,7 @@ Read the code, config and pipelines that the page describes. Each command, path,
 
 ## 2. Set up the site
 
-Copy the files in [template/](template/) to the repo root, then set `site_name` and `nav`, and write `docs/index.md`. Add `site/` and `.archify/` to `.gitignore`.
+Copy the files in [template/](template/) to the repo root, then set `site_name` and `nav`, and write `docs/index.md`. Add `site/` and `.archify/` to `.gitignore`. Do not overwrite a file that exists: merge into it. In an existing `requirements-docs.txt`, keep every line and add `mkdocs-material` only if it is missing.
 
 If the repo already has `mkdocs.yml`, keep its pages, nav, plugins, extensions and URL style. A change to `use_directory_urls` breaks existing links. The theme depends on what is there:
 
@@ -49,7 +49,7 @@ Follow the **archify** skill to choose the type and write the JSON. Its advice t
 </figure>
 ```
 
-- **`src` and `href`:** relative to the built page. MkDocs does not rewrite them. Add `../` for a page in a subfolder, and one more `../` when `use_directory_urls` is on.
+- **`src` and `href`:** relative to the built page. MkDocs does not rewrite them. Add `../` for a page in a subfolder, and one more `../` when `use_directory_urls` is on, except on `index.md` pages.
 - **`aspect-ratio`:** the diagram SVG has `viewBox="0 0 W H"`. Use `W / (H + 22)`, and set it again after each new render.
 
 If the receipt reports an Archify update, the full viewer can show that notice to readers. Ask the user whether to update Archify or render with `--no-update-notice`.
