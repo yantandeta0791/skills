@@ -18,9 +18,9 @@ Copy the files in [template/](template/) to the repo root, then set `site_name` 
 If the repo already has `mkdocs.yml`, keep its pages, nav, plugins, extensions and URL style. A change to `use_directory_urls` breaks existing links. The theme depends on what is there:
 
 - **No colours or CSS of its own:** merge in the template palette, fonts, `extra_css` and `pymdownx.highlight` settings.
-- **Its own colours or CSS:** that is a brand. Keep it, and replace it only when the user asks for the house theme. Add only the `.archify` rules from the template CSS to the site's `docs/stylesheets/extra.css`, and use `theme=light` in the embed if the site is light.
+- **Its own colours or CSS:** that is a brand. Keep it, and replace it only when the user asks for the house theme. Add only the `.archify` rules from the template CSS to the site's `docs/stylesheets/extra.css`, and use `theme=light` in the embed if the site is light. For a site in Backstage TechDocs, the portal decides the diagram theme, not the site.
 
-If the site is published through Backstage TechDocs, the portal can remove iframes and custom CSS. Keep the "Open the full viewer" link under each diagram, and tell the user that the portal view is not checked.
+If `catalog-info.yaml` has the annotation `backstage.io/techdocs-ref`, Backstage TechDocs publishes the site. The portal removes iframes and custom CSS, so each diagram also needs a PNG: see [Diagrams in TechDocs](#diagrams-in-techdocs).
 
 ## 3. Write the pages
 
@@ -52,6 +52,28 @@ Follow the **archify** skill to choose the type and write the JSON. Its advice t
 - **`src` and `href`:** relative to the built page. MkDocs does not rewrite them. Add `../` for a page in a subfolder, and one more `../` when `use_directory_urls` is on, except on `index.md` pages.
 - **`aspect-ratio`:** the diagram SVG has `viewBox="0 0 W H"`. Use `W / (H + 22)`, and set it again after each new render.
 
+### Diagrams in TechDocs
+
+Use this embed. The site shows the viewer. The portal removes the iframe, so it shows the PNG and the download link:
+
+```html
+<figure class="archify">
+<iframe src="diagrams/order-flow.html?embed=1&theme=dark" title="How an order is processed" style="aspect-ratio: 904 / 430" loading="lazy" allowfullscreen></iframe>
+<img src="diagrams/order-flow.png" alt="The API checks the stock, takes the payment and queues the order. Without stock, it returns 409.">
+<figcaption><a href="diagrams/order-flow.html?theme=dark" target="_blank" hidden>Open the full viewer</a><a href="diagrams/order-flow.html" download>Download the interactive diagram</a> for zoom, search and export.</figcaption>
+</figure>
+```
+
+- **PNG:** make it again after each render, with Chrome or Chromium and the `W,H` of the `viewBox`:
+
+    ```bash
+    google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=W,H --virtual-time-budget=4000 --screenshot="$PWD/docs/diagrams/order-flow.png" "file://$PWD/docs/diagrams/order-flow.html?embed=1&theme=dark"
+    ```
+
+- **Theme:** use the theme of the portal for the viewer and the PNG, even when the site has the other one. A PNG cannot follow the reader's theme, and a light PNG is a white box in a dark portal. If you cannot see the portal, ask which theme it has.
+- **`alt`:** say what the diagram shows, with the failure path. It is the only text version.
+- **CSS:** the `.archify` rules from the template hide the PNG while the iframe is there.
+
 If the receipt reports an Archify update, the full viewer can show that notice to readers. Ask the user whether to update Archify or render with `--no-update-notice`.
 
 If the archify skill is not installed, say so and stop before this step. Do not replace the diagrams with Mermaid without asking.
@@ -68,6 +90,8 @@ The second command matters: a strict build passes even when an embedded diagram 
 - **Desktop width:** you can read every diagram label. If not, use fewer nodes or split the diagram.
 - **Phone width:** the page does not scroll sideways. Small diagram labels are acceptable here, because the full viewer can zoom.
 - **Click one node:** it stays bright and the unrelated nodes fade.
+
+- **TechDocs:** after the merge, open the pages in the portal. Until then, report the portal view as not checked.
 
 Stop the server afterwards. If you cannot render the pages, report the look as not checked.
 
