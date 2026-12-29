@@ -195,3 +195,11 @@ body {
   max-width: none;
   font-style: normal;
 }
+/* Backstage TechDocs removes the iframe and this file. It then shows the PNG and the download link. */
+.md-typeset .archify:has(iframe) > img,
+.md-typeset .archify:has(iframe) a[download] {
+  display: none;
+}
+.md-typeset .archify:has(iframe) a[hidden] {
+  display: inline;
+}

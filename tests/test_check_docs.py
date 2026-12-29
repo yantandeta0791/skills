@@ -9,7 +9,9 @@ from pathlib import Path
 CHECK = Path(__file__).parent.parent / "skills/craft/writing-docs/template/tests/check_docs.py"
 CSS = '<link rel="stylesheet" href="stylesheets/extra.css">'
 EMBED = '<iframe src="diagrams/flow.html?embed=1&theme=dark"></iframe>'
+PNG_EMBED = f'<figure class="archify">{EMBED}<img src="diagrams/flow.png" alt="Flow"></figure>'
 VIEWER = '<meta name="generator" content="archify 3.5.0">'
+TECHDOCS = {"catalog-info.yaml": "    backstage.io/techdocs-ref: dir:."}
 
 
 class CheckDocs(unittest.TestCase):
@@ -20,7 +22,7 @@ class CheckDocs(unittest.TestCase):
             script.parent.mkdir()
             shutil.copy(CHECK, script)
             for name, html in {"index.html": CSS + EMBED, "diagrams/flow.html": VIEWER, **files}.items():
-                path = Path(tmp, "site", name)
+                path = Path(tmp, "" if name == "catalog-info.yaml" else "site", name)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(html, encoding="utf-8")
             return subprocess.run([sys.executable, script], capture_output=True, text=True)
@@ -60,6 +62,15 @@ class CheckDocs(unittest.TestCase):
 
     def test_no_diagram_at_all(self):
         self.assertFails({"index.html": CSS}, "no Archify diagram is embedded")
+
+    def test_techdocs_diagram_with_png(self):
+        self.assertPasses({**TECHDOCS, "index.html": CSS + PNG_EMBED, "diagrams/flow.png": ""})
+
+    def test_techdocs_diagram_without_png(self):
+        self.assertFails(TECHDOCS, "has no PNG")
+
+    def test_techdocs_missing_png_file(self):
+        self.assertFails({**TECHDOCS, "index.html": CSS + PNG_EMBED}, "has no PNG")
 
 
 if __name__ == "__main__":

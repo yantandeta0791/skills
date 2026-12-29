@@ -3,7 +3,10 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+CATALOG = ROOT / "catalog-info.yaml"
+TECHDOCS = CATALOG.is_file() and "techdocs-ref" in CATALOG.read_text(encoding="utf-8")
 VIEWER = 'name="generator" content="archify'
 
 html_files = {p: p.read_text(encoding="utf-8") for p in SITE.rglob("*.html")}
@@ -24,6 +27,9 @@ for page, html in pages.items():
         if tag == "iframe" and VIEWER in html_files.get(target, ""):
             assert "stylesheets/extra.css" in html, f"{page}: theme CSS is not linked"
             embeds += 1
+            # Backstage TechDocs removes the iframe and shows only the image after it.
+            image = re.search(re.escape(src) + r"""["'][^>]*>\s*</iframe>\s*<img\b[^>]*\ssrc=["']([^"']+)""", html)
+            assert not TECHDOCS or image and (page.parent / image[1]).is_file(), f"{page}: {src} has no PNG"
 
 assert embeds, "no Archify diagram is embedded"
 print(f"OK: {len(pages)} pages, {embeds} diagrams")
