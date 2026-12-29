@@ -1,0 +1,197 @@
+/* T3 Code look for MkDocs Material. Change the tokens here to restyle the site. */
+[data-md-color-scheme="slate"] {
+  --t3-canvas: #05080f;
+  --t3-chrome: #090d18;
+  --t3-raised: #11162a;
+  --t3-selected: #171e31;
+  --t3-line: #26365c;
+  --t3-blue: #4b82e8;
+  --t3-sky: #62b0f5;
+  --t3-gold: #f0c94a;
+  --t3-spectrum: linear-gradient(90deg, #faeeae, #eb734b 14%, #518de6 43%, #1a2e4d 71%, transparent 88%);
+
+  --md-default-bg-color: var(--t3-canvas);
+  --md-default-fg-color: #d3d7de;
+  --md-default-fg-color--light: #98a1b5;
+  --md-default-fg-color--lighter: #56617c;
+  --md-default-fg-color--lightest: #1c2742;
+  --md-primary-fg-color: var(--t3-chrome);
+  --md-primary-bg-color: #e8ebf2;
+  --md-primary-bg-color--light: #98a1b5;
+  --md-accent-fg-color: var(--t3-gold);
+  --md-typeset-color: #d3d7de;
+  --md-typeset-a-color: #7fabf7;
+  --md-code-bg-color: #090d1a;
+  --md-code-fg-color: #d3d7de;
+  --md-code-hl-function-color: #b58cf0;
+  --md-code-hl-keyword-color: #b58cf0;
+  --md-code-hl-string-color: #f0a35e;
+  --md-code-hl-name-color: #f0a35e;
+  --md-code-hl-operator-color: #62c8ea;
+  --md-code-hl-number-color: #62c8ea;
+  --md-footer-bg-color: var(--t3-chrome);
+  --md-footer-bg-color--dark: var(--t3-chrome);
+}
+
+body {
+  background:
+    radial-gradient(circle, #ffffff24 1px, transparent 1.5px) 0 0 / 128px 128px,
+    radial-gradient(60rem 40rem at 90% 30%, #14264f66, transparent) fixed,
+    var(--t3-canvas);
+}
+
+/* Header with the blue, red and gold rule */
+.md-header {
+  box-shadow: none;
+}
+.md-header::after {
+  content: "";
+  display: block;
+  height: 2px;
+  background: linear-gradient(90deg, #4076f2 58%, #e9f6f9 62%, #e45243 66% 82%, #deb35e 84%);
+}
+.md-grid {
+  max-width: 76rem;
+}
+
+/* Left navigation */
+.md-nav--primary .md-nav__link--active {
+  color: #fff;
+}
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav__item .md-nav__link {
+    padding: 0.4rem 0.6rem;
+    margin-top: 0.15rem;
+  }
+  .md-sidebar--primary .md-nav__link--active {
+    background:
+      linear-gradient(var(--t3-gold) 0 0) 0 0 / 10px 1px no-repeat,
+      linear-gradient(var(--t3-gold) 0 0) 0 0 / 1px 10px no-repeat,
+      linear-gradient(var(--t3-gold) 0 0) 100% 100% / 10px 1px no-repeat,
+      linear-gradient(var(--t3-gold) 0 0) 100% 100% / 1px 10px no-repeat,
+      var(--t3-selected);
+  }
+}
+
+/* Table of contents as the floating details card */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .md-nav--secondary {
+    margin-right: 0.4rem;
+    padding: 0.6rem 0.4rem;
+    border: 1px solid var(--t3-line);
+    border-radius: 0.6rem;
+    background: var(--t3-raised);
+  }
+  .md-sidebar--secondary .md-nav__title {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* Headings with the spectrum rule */
+.md-typeset h1,
+.md-typeset h2 {
+  color: #f4f6fb;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.md-typeset h2 {
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid;
+  border-image: var(--t3-spectrum) 1;
+  font-size: 1.15rem;
+}
+.md-typeset strong {
+  color: #fff;
+}
+
+/* Lists: gold diamonds and blue numbers */
+.md-typeset ul:not([class]) > li {
+  list-style-type: "◆";
+  padding-left: 0.4rem;
+}
+.md-typeset ul:not([class]) > li::marker {
+  color: var(--t3-gold);
+}
+.md-typeset ol:not([class]) > li::marker {
+  color: var(--t3-sky);
+  font-family: var(--md-code-font-family);
+  font-weight: 700;
+}
+
+/* Inline code chips */
+.md-typeset :not(pre) > code {
+  padding: 0.1em 0.4em;
+  border: 1px solid #f0c94a59;
+  border-radius: 0.25rem;
+  background: #f0c94a1a;
+  color: var(--t3-gold);
+}
+
+/* Code panels with corner brackets */
+.md-typeset .highlight {
+  position: relative;
+  border: 1px solid var(--t3-line);
+  border-radius: 0.3rem;
+  background: var(--md-code-bg-color);
+}
+.md-typeset .highlight::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--t3-gold) 0 0) 0 100% / 18px 2px no-repeat,
+    linear-gradient(var(--t3-gold) 0 0) 0 100% / 2px 18px no-repeat,
+    linear-gradient(var(--t3-sky) 0 0) 100% 100% / 18px 2px no-repeat,
+    linear-gradient(var(--t3-sky) 0 0) 100% 100% / 2px 18px no-repeat;
+}
+.md-typeset .highlight span.filename {
+  border-bottom: 0;
+  background: none;
+  color: var(--md-default-fg-color--light);
+  font-family: var(--md-code-font-family);
+  font-weight: 400;
+}
+.md-typeset .language-bash.highlight span.filename {
+  color: #6fd08c;
+}
+
+/* Tables with the blue header band */
+.md-typeset .md-typeset__table {
+  min-width: 100%;
+}
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  border: 0;
+  background: none;
+  font-size: 0.7rem;
+}
+.md-typeset table:not([class]) thead {
+  background: linear-gradient(#1d2f55, #15213e);
+}
+.md-typeset table:not([class]) th {
+  border-bottom: 1px solid var(--t3-blue);
+  color: #fff;
+}
+.md-typeset table:not([class]) td {
+  border-top: 1px solid #1a2338;
+}
+
+/* Embedded Archify viewer */
+.md-typeset .archify {
+  width: 100%;
+  max-width: none;
+  margin: 1rem 0;
+}
+.md-typeset .archify iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.3rem;
+}
+.md-typeset .archify figcaption {
+  max-width: none;
+  font-style: normal;
+}
